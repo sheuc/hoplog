@@ -96,3 +96,44 @@ Commit: see `git log` ("Step 3: …").
 - A missing `score.duration` is treated as `REGULAR`.
 - The `catalog.json` "current" home ground and ground name are the ones in force
   on the build date (UTC).
+
+## Task 3: Step 4, sign-in: DONE
+
+Commit: `e8ab7f3` ("Step 4: sign-in …").
+
+**Files:** `src/server/{auth,auth-policy,require-user}.ts`, `src/lib/auth-client.ts`,
+`src/app/api/auth/[...all]/route.ts`, `src/app/signin/{page,sign-in-panel}.tsx`,
+`scripts/seed.ts` (`--test`), `playwright.config.ts`, CI (seeds the test user),
+`package.json` (`db:seed:test`), `tests/unit/auth-policy.test.ts`,
+`tests/e2e/{credentials.ts,sign-in.spec.ts}`.
+
+- **GitHub sign-in through Better Auth.**
+  - The GitHub numeric id is stored on the user.
+  - Two database hooks refuse anyone whose id isn't in `ALLOWED_GITHUB_IDS`: one when
+    the user is created, one when each session is created. So removing an id from the
+    list also locks out an existing account at its next sign-in.
+  - A refused sign-in lands on `/signin?error=…`, which explains that the site is
+    closed and links to `/demo`.
+- **Test-only password sign-in.**
+  - It's switched on only when `E2E_TEST_AUTH=1` and `VERCEL` is unset.
+    `next.config.ts` already fails the build if both are set.
+  - Sign-up is disabled, so the only password account is the one `pnpm db:seed:test`
+    creates.
+- **Guards:** `requireUserForPage` (redirects to `/signin`) and `requireUserForApi`
+  (returns 401) are ready for step 5.
+
+**Results:**
+- `lint`, `typecheck` and `build` pass.
+- 150 of 150 unit and database tests pass.
+- End-to-end: 10 of 10 pass, covering the sign-in tests on desktop and mobile.
+
+**A bug I hit, worth knowing about:** `.env.local` contains `E2E_TEST_PASSWORD=`
+(empty). Node's `--env-file` loads that as an empty string, so a `??` fallback kept `""`.
+The seed hashed the empty password, and sign-in failed. Both places now use `||`.
+
+**Questions:**
+- You need to put your GitHub numeric id in `ALLOWED_GITHUB_IDS` (locally and on Vercel).
+  Get it from `https://api.github.com/users/sheuc`, in the `id` field.
+- `BETTER_AUTH_SECRET`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env.local`
+  are still blank. I didn't test a real GitHub sign-in; only the test user was tested.
+- `/log` doesn't exist yet (task 4), so a successful sign-in currently lands on a 404.
