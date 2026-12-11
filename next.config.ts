@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Stop `next dev` and `next build` from writing an AGENTS.md into the repo.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {
