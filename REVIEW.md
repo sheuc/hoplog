@@ -445,3 +445,118 @@ Commit: `1012a5e` ("Step 9: offline logging with Serwist and the outbox").
 - **No Serwist update prompt:** the worker uses `skipWaiting` and `clientsClaim`, so a new
   build takes over at once. Pages already open keep running their old JavaScript until they
   reload.
+
+---
+
+## Task 9: Step 10, export/import, README and decision records: DONE
+
+Commit: `e67124d` ("Step 10: export and import, README and decision records").
+
+**Files:**
+- Server: `src/server/export-import.ts` (new); `src/server/attendances.ts` (exports `scoreColumns`).
+- Routes: `src/app/api/export/route.ts`, `src/app/api/import/route.ts`.
+- Shared: `src/lib/export-format.ts` (file schema, reminder text).
+- Settings: `src/components/settings/BackupSection.tsx`, `src/stores/backup.ts`,
+  `src/app/(app)/settings/page.tsx`.
+- Docs: `README.md` (rewritten), `docs/decisions/0001`–`0005`.
+- Tests: `tests/db/export-import.test.ts` (9), `tests/unit/export-format.test.ts` (4),
+  `tests/e2e/export-import.spec.ts`.
+
+- **Export** (`GET /api/export`) downloads `hoplog-export-YYYY-MM-DD.json`: the whole
+  log with notes and hidden flags, the user's own teams and grounds, and catalog
+  references. Exporting records `last_exported_at`.
+- **Import** (`POST /api/import`, 4 MB limit, 413 above it) runs in one transaction and
+  returns `{ created, skipped, failed: [{ index, reason }] }`.
+  - A catalog ID that's gone falls back to name plus country (the short name counts),
+    then to a user-owned copy.
+  - Own teams are matched on normalized name plus country, and own grounds on normalized
+    name within 100 m, so nothing is duplicated.
+  - Matches already in the log are skipped, including approximate dates, which have no
+    unique index.
+  - A bad row fails on its own, without creating teams or grounds. A database error rolls
+    back everything.
+- **Settings** has a "Backup" section: "Last export N days ago", amber after 30 days (and
+  before the first export), "Download export", and import with per-row failures listed.
+
+**Results:**
+- `lint`, `typecheck` and `build` are clean.
+- 291 of 291 unit and database tests pass, with 95.6% line coverage (`export-import.ts`
+  95%).
+- The design's round-trip test passes: export, then import into a freshly seeded
+  database. The log and the stats (public and private) come out equal, and importing
+  again creates nothing.
+- End-to-end: 37 pass and 4 are skipped by design, three full runs in a row.
+
+**Assumptions and questions:**
+- **Catalog references carry more than `{ catalogId }`:** team references add name,
+  country and kind, and ground references add name, city, country and coordinates. The
+  design's fallback ("by name plus country, else a user-owned copy") can't work without
+  them.
+- **Unknown competition → that row fails**, rather than importing it without a
+  competition. Dropping data silently felt worse. Easy to flip if you prefer.
+- **Imported matches keep their original `createdAt`**, so ordering and "first visit"
+  ties behave as before. They get new IDs: reusing IDs would clash if the same file were
+  imported into another account in the same database.
+- **The e2e test re-imports only a match it logged itself.** Importing the whole file
+  could bring back a match another spec had just deleted, since all specs share one test
+  user. On the first try I picked Everton v Fulham for it, which the offline spec also
+  uses; its "saved exactly once" count caught that, and I switched to Crystal Palace v
+  Wolves.
+- **README:** the live URL isn't in it yet, because the site isn't deployed. It points to
+  `/demo` instead.
+
+---
+
+## Morning Summary
+
+**Overall: all 9 checklist tasks are DONE; nothing is BLOCKED.** Branch
+`overnight/build-steps`, 18 commits on top of `main` (`a422e9a`). One code commit and
+one `REVIEW.md` commit per task. **Nothing pushed, nothing merged.**
+
+| # | Task | Status | Code commit |
+| --- | --- | --- | --- |
+| 1 | Step 2b: catalog draft pipeline | DONE (curation by hand still open) | `6b8b303` |
+| 2 | Step 3: pure logic, `catalog.json` | DONE | `030c964` |
+| 3 | Step 4: sign-in | DONE | `e8ab7f3` |
+| 4 | Step 5: manual logging | DONE | `09ec6c3` |
+| 5 | Step 6: lookup, linking, pending refresh, mock provider | DONE | `14bdd96` |
+| 6 | Step 7: public profile and map | DONE | `fb144dd` |
+| 7 | Step 8: demo mode | DONE | `b65c272` |
+| 8 | Step 9: offline (Serwist, outbox) | DONE, two small gaps | `1012a5e` |
+| 9 | Step 10: export/import, README, decision records | DONE | `e67124d` |
+
+**Final state of the branch:**
+- `lint`, `typecheck` and `build` are clean.
+- 291 unit and database tests pass, with 95.6% line coverage (the minimum is 80%).
+- 37 end-to-end tests pass and 4 are skipped by design, over three runs in a row.
+- The end-to-end projects are desktop Chromium, mobile WebKit, and the offline project
+  with the service worker.
+- A secrets scan ran before every commit and was clean each time.
+
+**Worth reviewing first (design changes I made):**
+1. **Profile cache expiry** (task 6): ordinary edits use `revalidateTag(tag, { expire: 0 })`.
+   The design's `'max'` overwrites an earlier `updateTag` and served a hidden match again.
+2. **A hidden or unknown profile returns 200 with `noindex`, not 404** (task 6). This is
+   a consequence of the Cache Components static shell.
+3. **`catalog.json` and `/log` are precached per build** (task 8), rather than
+   stale-while-revalidate and network first.
+4. **The export's catalog references carry names and coordinates** (task 9), so the
+   import fallback can work.
+
+**Not done, or done differently from the design:**
+- **Pin-drop ground creation.** Step 5 deferred it to "when the map exists", and step 7
+  didn't pick it up. New grounds are still created by typing latitude and longitude.
+  This is the biggest functional gap against the design (CUJ 3).
+- **Refused outbox entries can only be discarded, not edited** (task 8).
+- **Duplicate rules live in two places:** SQL on the server and `src/lib/duplicates.ts`
+  in the demo (task 7). Unit tests pin both, but nothing ties them together.
+- **No PNG icons** (`apple-icon.png`, manifest PNGs); there is only `icon.svg`.
+
+**Needs you (can't be done unattended):**
+- **Curate the catalog:** `data/seed/CURATION.md` lists the items to check by hand.
+- **Fill in `.env.local`:** `BETTER_AUTH_SECRET`, `GITHUB_CLIENT_ID`/`SECRET`, your
+  numeric GitHub ID in `ALLOWED_GITHUB_IDS`, and the football-data.org key. A real
+  GitHub sign-in hasn't been tested; only the test user has.
+- **Step 11 (deploy)** is out of scope: the Vercel project, environment variables,
+  `AUTHOR_HANDLE`, and the manual checks in the design's Verification Plan.
+- **Review and merge** `overnight/build-steps` into `main` when you're happy with it.
