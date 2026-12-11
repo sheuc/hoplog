@@ -1,4 +1,8 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import withSerwistInit from '@serwist/next';
 import type { NextConfig } from 'next';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 
 // The test-only email/password sign-in must never reach a Vercel build.
 // See "Sign-in and security" in docs/designs/match-attendance-tracker.md.
@@ -40,8 +44,35 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         ],
       },
+      {
+        // Browsers must always check for a new worker.
+        source: '/sw.js',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }],
+      },
     ];
   },
 };
 
-export default nextConfig;
+/** catalog.json is written by `pnpm catalog:build` just before `next build`. */
+function catalogRevision(): string {
+  const path = 'public/catalog.json';
+  if (!existsSync(path)) throw new Error('public/catalog.json is missing: run `pnpm catalog:build` first.');
+  return createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16);
+}
+
+// The service worker is built only by the production build (webpack). Dev
+// and `next start` get the plain config, so Turbopack never sees a webpack hook.
+export default function config(phase: string): NextConfig {
+  if (phase !== PHASE_PRODUCTION_BUILD) return nextConfig;
+  return withSerwistInit({
+    swSrc: 'src/app/sw.ts',
+    swDest: 'public/sw.js',
+    // The outbox sends when the browser comes back online; a reload would cut it off.
+    reloadOnOnline: false,
+    additionalPrecacheEntries: [
+      // /log is the same for every user and every visit of a build.
+      { url: '/log', revision: randomUUID() },
+      { url: '/catalog.json', revision: catalogRevision() },
+    ],
+  })(nextConfig);
+}

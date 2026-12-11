@@ -1,10 +1,16 @@
 // The signed-in store: every call goes to /api/*. Deleting goes through the
 // deleteAttendance Server Action, passed in by the page (this folder can't
-// import src/server).
+// import src/server). With an outbox, a match saved without a connection is
+// queued on this device and sent later; search and the ground suggestion
+// then use the cached catalog and the user's cached own entities.
 
 import type { CatalogJson, CatalogJsonGround, CatalogJsonTeam } from '@/lib/catalog-json';
+import { classifyReply, type SendReply } from '@/lib/outbox';
+import { todayUtc } from '@/lib/timezone';
 import {
   LOOKUP_FAILURE_MESSAGES,
+  attendanceInputSchema,
+  toIssues,
   type Attendance,
   type AttendanceInput,
   type AttendancePatch,
@@ -17,6 +23,8 @@ import {
 import type { AttendanceStore, CreateOutcome, ListFilter, RefreshOutcome, UpdateOutcome } from './attendance-store';
 import { StoreError } from './attendance-store';
 import { CatalogIndex, type OwnEntities } from './catalog-index';
+import { cachedOwnEntities, saveOwnEntities } from './local-db';
+import type { Outbox } from './outbox';
 
 type DeleteAction = (id: string) => Promise<{ ok: true } | { error: string }>;
 
@@ -42,6 +50,7 @@ async function api(path: string, init?: RequestInit & { json?: unknown }): Promi
 
 const OFFLINE: { failure: LookupFailure } = { failure: { type: 'offline', message: LOOKUP_FAILURE_MESSAGES.offline } };
 const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+const isOfflineError = (error: unknown) => error instanceof StoreError && error.code === 'offline';
 
 /** A failed connection becomes the `offline` failure; signing out still throws. */
 async function orOffline<T>(run: () => Promise<T>): Promise<T | typeof OFFLINE> {
@@ -62,7 +71,7 @@ function invalid(body: Record<string, unknown>): Issue[] {
 export class ServerStore implements AttendanceStore {
   private index: Promise<CatalogIndex> | undefined;
 
-  constructor(private readonly actions: { deleteAttendance?: DeleteAction } = {}) {}
+  constructor(private readonly options: { deleteAttendance?: DeleteAction; outbox?: Outbox } = {}) {}
 
   private catalogIndex(): Promise<CatalogIndex> {
     this.index ??= (async () => {
@@ -71,12 +80,25 @@ export class ServerStore implements AttendanceStore {
           if (!r.ok) throw new StoreError('The team and ground list didn’t load.', 'failed');
           return r.json() as Promise<CatalogJson>;
         }),
-        api('/api/me/entities').then((r) => r.body as OwnEntities),
+        this.ownEntities(),
       ]);
       return new CatalogIndex(catalog, own);
     })();
     this.index.catch(() => (this.index = undefined)); // let the next call retry
     return this.index;
+  }
+
+  /** From the server when it can be reached (and saved for later); otherwise the saved copy. */
+  private async ownEntities(): Promise<OwnEntities> {
+    try {
+      if (isOffline()) throw new StoreError('No connection.', 'offline');
+      const own = (await api('/api/me/entities')).body as OwnEntities;
+      void saveOwnEntities(own);
+      return own;
+    } catch (error) {
+      if (!isOfflineError(error)) throw error;
+      return (await cachedOwnEntities()) ?? { teams: [], grounds: [] };
+    }
   }
 
   async lookup(date: string): Promise<LookupResult> {
@@ -109,11 +131,42 @@ export class ServerStore implements AttendanceStore {
   }
 
   async create(input: AttendanceInput): Promise<CreateOutcome> {
-    const { status, body } = await api('/api/attendances', { method: 'POST', json: input });
+    if (this.options.outbox && isOffline()) return this.queue(this.options.outbox, input);
+    let reply: ApiReply;
+    try {
+      reply = await api('/api/attendances', { method: 'POST', json: input });
+    } catch (error) {
+      if (this.options.outbox && isOfflineError(error)) return this.queue(this.options.outbox, input);
+      throw error;
+    }
+    const { status, body } = reply;
     if (status === 201) return { ok: body.attendance as Attendance };
     if (body.code === 'already_logged') return { alreadyLogged: body.existingId as string };
     if (body.code === 'near_duplicate') return { nearDuplicate: body.existing as Attendance[] };
     return { invalid: invalid(body) };
+  }
+
+  /** Checks what can be checked here, then keeps the match on this device. */
+  private async queue(outbox: Outbox, input: AttendanceInput): Promise<CreateOutcome> {
+    const parsed = attendanceInputSchema(todayUtc()).safeParse(input);
+    if (!parsed.success) return { invalid: toIssues(parsed.error) };
+    await outbox.add(input);
+    return { queued: true };
+  }
+
+  /** Sends one outbox entry. Never throws: a failed connection is `unreachable`. */
+  async sendQueued(input: AttendanceInput): Promise<SendReply> {
+    let response: Response;
+    try {
+      response = await fetch('/api/attendances', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(input),
+      });
+    } catch {
+      return { kind: 'unreachable' };
+    }
+    return classifyReply(response.status, await response.json().catch(() => null));
   }
 
   async update(id: string, patch: AttendancePatch): Promise<UpdateOutcome> {
@@ -142,11 +195,18 @@ export class ServerStore implements AttendanceStore {
     return (await this.catalogIndex()).catalog.competitions;
   }
 
+  /** Online, the dated history; offline, the team's current ground from the catalog. */
   async suggestHomeGround(teamId: string, date: string): Promise<string | null> {
-    const { status, body } = await api(
-      `/api/teams/${encodeURIComponent(teamId)}/home-ground?date=${encodeURIComponent(date)}`,
-    );
-    return status === 200 ? ((body.groundId as string | null) ?? null) : null;
+    try {
+      if (isOffline()) throw new StoreError('No connection.', 'offline');
+      const { status, body } = await api(
+        `/api/teams/${encodeURIComponent(teamId)}/home-ground?date=${encodeURIComponent(date)}`,
+      );
+      return status === 200 ? ((body.groundId as string | null) ?? null) : null;
+    } catch (error) {
+      if (!isOfflineError(error)) throw error;
+      return (await this.catalogIndex()).team(teamId)?.homeGroundId ?? null;
+    }
   }
 
   async createTeam(input: NewTeam) {
@@ -169,8 +229,8 @@ export class ServerStore implements AttendanceStore {
   }
 
   async remove(id: string): Promise<void> {
-    if (!this.actions.deleteAttendance) throw new Error('ServerStore was created without deleteAttendance.');
-    const result = await this.actions.deleteAttendance(id);
+    if (!this.options.deleteAttendance) throw new Error('ServerStore was created without deleteAttendance.');
+    const result = await this.options.deleteAttendance(id);
     if ('error' in result) throw new StoreError(result.error, 'failed');
   }
 }

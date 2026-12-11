@@ -1193,7 +1193,7 @@ CI, including that step's tests.
 | 6 | Lookup, linking teams and refreshing pending matches. **Done 2026-12-11.** | 33, 37, 54, 56, 59, 60 |
 | 7 | Public profile and map. **Done 2026-12-11; ordinary changes now expire the profile at once (see REVIEW.md, task 6).** | 42, 43 |
 | 8 | Demo mode. **Done 2026-12-11; the demo’s manual form suggests the current home ground, since `catalog.json` has no dated history.** | 51, 61 |
-| 9 | Offline: Serwist and the outbox | 62 |
+| 9 | Offline: Serwist and the outbox. **Done 2026-12-11; `catalog.json` is precached per build rather than stale-while-revalidate, and refused outbox entries can be discarded but not edited (see REVIEW.md, task 8).** | 62 |
 | 10 | Export and import; README and decision records | 13, 14, 57 |
 | 11 | Deploy: create the Vercel project and set environment variables; first production deploy with `AUTHOR_HANDLE` set; run the manual checks | 12 |
 
