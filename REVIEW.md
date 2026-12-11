@@ -329,3 +329,52 @@ review):**
   the fallback.
 - The profile test runs on desktop only: it switches the shared test user's
   profile.
+
+---
+
+## Task 7: Step 8, demo mode: DONE
+
+Commit: `b65c272` ("Step 8: demo mode").
+
+**Files:**
+- Demo: `src/app/demo/page.tsx`, `src/demo/demo-client.tsx`, `src/demo/candidates.json` (generated).
+- Store: `src/stores/browser-store.ts` (new), `src/stores/catalog-index.ts` (adds `ground()`).
+- Shared rules: `src/lib/duplicates.ts`.
+- Build: `scripts/build-demo.ts`, `package.json` (`demo:build`), CI step in `.github/workflows/ci.yml`.
+- Fixtures: `tests/fixtures/football-data/demo/{2025-03-15,2025-03-16,2025-03-29}.json` (invented, 14 matches).
+- Changed components: `LogScreen.tsx` (`matchHref`, `onSaved` props), `ProfileView.tsx` (`headingLevel` prop).
+- Tests: `tests/unit/duplicates.test.ts`, `tests/e2e/demo-mode.spec.ts`.
+
+- **`/demo`** is a static page: the real logging screen and profile view over
+  `BrowserStore`, which keeps attendances, the visitor's own teams and grounds, and
+  team links in IndexedDB. A banner says the data is made up; "Reset demo" clears it.
+- **Sample lookups:** `pnpm demo:build` makes a temporary database, seeds it, runs the
+  real `lookupDate` over the demo fixtures through the mock provider in-process, writes
+  `candidates.json` and drops the database. Two rebuilds gave the same SHA-1. CI now
+  rebuilds it and fails on a diff.
+- **Same rules as the server:** validation uses `attendanceInputSchema`, and the
+  exact-duplicate and near-duplicate checks moved into `src/lib/duplicates.ts`.
+
+**Results:**
+- `lint`, `typecheck` and `build` are clean; `/demo` builds as static (○).
+- 271 of 271 unit and database tests pass, with 95.4% line coverage.
+- End-to-end: 35 pass and 3 are skipped by design, two full runs. The demo test checks
+  that **no request path starts with `/api/`**, that stats update after logging one
+  sample match and one manual match, that a reload keeps them, and that reset clears them.
+
+**Assumptions and questions:**
+- **The server's duplicate checks are still SQL.** `src/lib/duplicates.ts` restates
+  the same rules for the browser; its unit tests pin them, but nothing forces the two
+  to stay in step. I didn't refactor the server to share it (out of scope tonight).
+- **`BrowserStore` has no unit tests.** `src/stores` is outside the coverage scope, and
+  testing IndexedDB in Node would need a new dev dependency (`fake-indexeddb`), which
+  I didn't add. The e2e test covers its main paths on Chromium and WebKit.
+- **The demo's manual form suggests the team's *current* home ground**, since
+  `catalog.json` has no dated history. The sample candidates themselves use dated
+  history, because they come from the real lookup.
+- **No match pages in the demo:** after saving, the "View it" link is left out rather
+  than pointing at `/matches/…`, which needs sign-in. Demo matches can't be edited or
+  deleted one at a time; only "Reset demo".
+- **One cast:** the JSON import widens score pairs to `number[]`, so `demo-client.tsx`
+  casts the file through `unknown` to `DemoCandidates` (commented). CI's rebuild check
+  is what guarantees its shape.
