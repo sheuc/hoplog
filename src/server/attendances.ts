@@ -85,7 +85,7 @@ function toInput(a: Attendance): ValidAttendanceInput {
   };
 }
 
-function scoreColumns(score: Score | null | undefined) {
+export function scoreColumns(score: Score | null | undefined) {
   return {
     homeRt: score?.rt?.[0] ?? null,
     awayRt: score?.rt?.[1] ?? null,

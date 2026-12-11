@@ -1,7 +1,7 @@
 'use client';
 
-// Display name, handle and the public-profile switch. Export and import
-// arrive in build step 10.
+// Display name, handle and the public-profile switch. Export and import are
+// in BackupSection.
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
