@@ -1,0 +1,5 @@
+id,name,country_code,type,tier,time_zone,football_data_code,wikidata_qid
+eng-1,Premier League,GB-ENG,league,1,Europe/London,PL,
+ita-1,Serie A,IT,league,1,Europe/Rome,SA,
+arg-1,Liga Profesional,AR,league,1,America/Argentina/Buenos_Aires,,
+bra-1,Série A,BR,league,1,America/Sao_Paulo,BSA,

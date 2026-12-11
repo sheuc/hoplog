@@ -21,9 +21,15 @@ export default defineConfig({
       },
       {
         extends: true,
-        // Database tests share one Postgres server; the per-file template
-        // databases and globalSetup arrive in build step 2.
-        test: { name: 'db', include: ['tests/db/**/*.test.ts'], fileParallelism: false },
+        // Each file clones its own database from template_test, which
+        // globalSetup migrates and seeds once. Needs Postgres (compose.yaml).
+        test: {
+          name: 'db',
+          include: ['tests/db/**/*.test.ts'],
+          fileParallelism: false,
+          globalSetup: ['tests/setup/db-global.ts'],
+          testTimeout: 15_000,
+        },
       },
     ],
     coverage: {

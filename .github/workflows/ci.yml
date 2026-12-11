@@ -14,8 +14,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # No repository secrets: everything below runs against throwaway values.
-    # Postgres, the seed, demo:build and the mock provider join in later steps.
+    # The seed, demo:build and the mock provider join in later steps.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: hoplog
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
     env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/hoplog
+      DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/hoplog
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
       BETTER_AUTH_SECRET: ci-throwaway-secret-not-used-anywhere-else
       BETTER_AUTH_URL: http://localhost:3000
     steps:
@@ -35,6 +52,9 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      - name: Apply migrations to an empty database
+        run: pnpm db:migrate
 
       - name: Unit and database tests
         run: pnpm test

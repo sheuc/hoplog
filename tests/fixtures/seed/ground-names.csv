@@ -1,0 +1,13 @@
+ground_id,name,valid_from,valid_to,is_alias
+cu-white-hart-lane,White Hart Lane,,,false
+cu-wembley,Wembley Stadium,,,false
+cu-tottenham-hotspur-stadium,Tottenham Hotspur Stadium,,,false
+cu-city-of-manchester-stadium,City of Manchester Stadium,,2011-07-08,false
+cu-city-of-manchester-stadium,Etihad Stadium,2011-07-08,,false
+cu-san-siro,Stadio San Siro,,1980-03-02,false
+cu-san-siro,Stadio Giuseppe Meazza,1980-03-02,,false
+cu-san-siro,San Siro,,,true
+cu-bombonera,Estadio Alberto J. Armando,,,false
+cu-bombonera,La Bombonera,,,true
+cu-monumental,Estadio Monumental,,,false
+cu-monumental,El Monumental,,,true
