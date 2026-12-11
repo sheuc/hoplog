@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import withSerwistInit from '@serwist/next';
 import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
@@ -56,11 +56,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-/** catalog.json is written by `pnpm catalog:build` just before `next build`. */
-function catalogRevision(): string {
+/**
+ * The precache entry for catalog.json, which `pnpm catalog:build` writes just
+ * before `next build`. Worked out while webpack compiles, not when the config
+ * loads: `next typegen` also loads the config in the build phase, and in a
+ * fresh checkout the file doesn't exist yet.
+ */
+function catalogEntry() {
   const path = 'public/catalog.json';
   if (!existsSync(path)) throw new Error('public/catalog.json is missing: run `pnpm catalog:build` first.');
-  return createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16);
+  const revision = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16);
+  return { url: '/catalog.json', revision, size: statSync(path).size };
 }
 
 // The service worker is built only by the production build (webpack). Dev
@@ -72,10 +78,8 @@ export default function config(phase: string): NextConfig {
     swDest: 'public/sw.js',
     // The outbox sends when the browser comes back online; a reload would cut it off.
     reloadOnOnline: false,
-    additionalPrecacheEntries: [
-      // /log is the same for every user and every visit of a build.
-      { url: '/log', revision: randomUUID() },
-      { url: '/catalog.json', revision: catalogRevision() },
-    ],
+    // /log is the same for every user and every visit of a build.
+    additionalPrecacheEntries: [{ url: '/log', revision: randomUUID() }],
+    manifestTransforms: [(entries) => ({ manifest: [...entries, catalogEntry()], warnings: [] })],
   })(nextConfig);
 }
