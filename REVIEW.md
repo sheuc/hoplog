@@ -137,3 +137,70 @@ The seed hashed the empty password, and sign-in failed. Both places now use `||`
 - `BETTER_AUTH_SECRET`, `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in `.env.local`
   are still blank. I didn't test a real GitHub sign-in; only the test user was tested.
 - `/log` doesn't exist yet (task 4), so a successful sign-in currently lands on a 404.
+
+## Task 4: Step 5, manual logging end to end: DONE
+
+Commit: `09ec6c3` ("Step 5: manual logging end to end").
+
+**Files:**
+- Server: `src/server/{attendances,actions,http,profile-cache}.ts`, plus additions to
+  `src/server/catalog.ts`.
+- API routes: `src/app/api/{attendances,attendances/[id],attendances/[id]/update-names,teams,teams/link,teams/[id]/home-ground,grounds,me/entities}`.
+- Pages: `src/app/log/*` and `src/app/(app)/{matches,matches/[id],settings}`, plus
+  `not-found.tsx`, `manifest.ts` and `icon.svg`.
+- Components: `src/components/{AppNav,logging/*,matches/*,settings/*,stats/*}`.
+- Stores: `src/stores/{attendance-store,catalog-index,server-store}.ts`.
+- Library: `src/lib/{catalog-search,format,handle}.ts`.
+- Tests: 4 database test files, 3 unit test files and 1 e2e spec.
+
+- **Saving a match** runs in one transaction. It checks "already logged" and "same two
+  teams a day either side", then copies the team names and the ground's official name
+  on the match date. The second check can be overridden with "Save anyway".
+- **Logging screen:** team and ground search runs in the browser over `catalog.json`
+  plus your own teams and grounds.
+  - Picking the home team suggests its home ground on that date, from the dated
+    history.
+  - You can add a new team or ground inline. Grounds take coordinates for now; the
+    pin-drop needs the map from step 7.
+- **Other pages:**
+  - `/matches` has stats and year/competition filters.
+  - `/matches/[id]` can edit, hide/show, update names from the catalog, and delete
+    (with a confirmation step).
+  - `/settings` sets the display name and handle, and makes the profile public or
+    private.
+  - Hiding, deleting and privacy changes clear the profile cache straight away
+    (`updateTag`). Other edits rebuild it in the background (`revalidateTag`).
+
+**Results:**
+- `lint`, `typecheck` and `build` are clean.
+- 232 of 232 unit and database tests pass, with 94.6% line coverage on `src/lib` and
+  `src/server`.
+- End-to-end: 16 of 16 pass, three runs in a row.
+
+**Fixed along the way (worth knowing):**
+- Better Auth rate-limits sign-in under `next start` (3 tries per 10 s per IP).
+  - The parallel e2e sign-ins hit that limit, and the page showed "Wrong email or
+    password".
+  - Rate limiting is now off only while test sign-in is on (never on Vercel).
+  - The sign-in page now says "Too many attempts" on a 429.
+- `getSessionUser` created Better Auth before reading the request. During the build
+  that logged a default-secret error. It now awaits `headers()` first.
+- With Cache Components, Next keeps the previous page in the DOM, hidden. The e2e tests
+  therefore look fields up by visible label.
+- `db:seed:test` now empties the test user's log and their own teams and grounds, so
+  e2e runs start clean.
+
+**Assumptions and questions:**
+- Handles: I also refuse a leading or trailing hyphen and `--` (the design only says
+  letters, digits and hyphens, 3–30 characters).
+- The near-duplicate check counts the same two teams **either way round** within ±1
+  day, including the reverse fixture on the same day.
+- **On edit:** copied names are refreshed only for what changed. A new team copies its
+  name; a new ground or date copies the ground name for that date. Unchanged names keep
+  their stored copy, and "Update names" refreshes everything.
+- `AttendanceStore` gained `update`, `updateNames`, `catalogEntry` and `competitions`,
+  which the edit page and the form needed. `lookup` and `refreshPending` are added in
+  step 6.
+- `apple-icon.png` and PNG manifest icons are not done; there is only `icon.svg`. I'd
+  add proper PNGs with the offline work (step 9) or at deploy.
+- `/log` checks sign-in in the browser. Offline handling of that check is step 9.
