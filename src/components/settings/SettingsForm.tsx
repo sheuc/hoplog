@@ -90,7 +90,9 @@ export function SettingsForm({ initial, actions }: Props) {
           {initial.profilePublic && initial.handle ? (
             <>
               Your profile is public at{' '}
-              <Link className="underline" href={`/u/${initial.handle}`}>
+              {/* No prefetch: a prefetch render that finishes after "Make profile
+                  private" would be cached as fresh and keep the public page. */}
+              <Link className="underline" href={`/u/${initial.handle}`} prefetch={false}>
                 /u/{initial.handle}
               </Link>
               . Hidden matches and notes are never shown.

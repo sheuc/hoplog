@@ -97,7 +97,7 @@ describe('signed out', () => {
 });
 
 describe('setHidden and deleteAttendance', () => {
-  it('hiding clears the profile now; showing rebuilds it in the background', async () => {
+  it('hiding clears the profile through updateTag; showing expires it through revalidateTag', async () => {
     const id = await logMatch('u1', '2020-01-01');
     expect(await setHidden(id, true)).toEqual({ ok: true });
     expect(await setHidden(id, false)).toEqual({ ok: true });

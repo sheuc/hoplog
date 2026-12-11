@@ -1,0 +1,16 @@
+{
+  "version": 8,
+  "name": "Hoplog outline",
+  "sources": {
+    "land": { "type": "geojson", "data": "/maps/land-110m.geojson" }
+  },
+  "layers": [
+    { "id": "water", "type": "background", "paint": { "background-color": "#dbeafe" } },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "land",
+      "paint": { "fill-color": "#f5f5f4", "fill-outline-color": "#a8a29e" }
+    }
+  ]
+}

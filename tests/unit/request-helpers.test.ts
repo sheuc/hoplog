@@ -20,7 +20,7 @@ vi.mock('@/server/auth', () => ({
   getAuth: () => ({ api: { getSession: async () => state.session } }),
 }));
 vi.mock('next/cache', () => ({
-  revalidateTag: (tag: string, profile: string) => state.tags.push(`revalidate ${tag} ${profile}`),
+  revalidateTag: (tag: string, profile: unknown) => state.tags.push(`revalidate ${tag} ${JSON.stringify(profile)}`),
   updateTag: (tag: string) => state.tags.push(`update ${tag}`),
 }));
 
@@ -91,9 +91,9 @@ describe('route helpers', () => {
 });
 
 describe('profile cache tags', () => {
-  it('rebuilds in the background after ordinary changes', () => {
+  it('expires the profile at once after ordinary changes, so a hide can’t be undone by a later edit', () => {
     profileChanged('u1');
-    expect(state.tags).toEqual(['revalidate profile:u1 max']);
+    expect(state.tags).toEqual(['revalidate profile:u1 {"expire":0}']);
   });
 
   it('clears the profile and each known handle at once', () => {

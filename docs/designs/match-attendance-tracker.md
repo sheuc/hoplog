@@ -1191,7 +1191,7 @@ CI, including that step's tests.
 | 4 | Sign-in with the approved list, and the test sign-in. **Done 2026-12-11.** | 25–27, 41 |
 | 5 | Manual logging end to end: catalog file, search, create a team or ground, save, list, edit, Server Actions. **Done 2026-12-11; pin-drop ground creation waits for the map (step 7).** | 28–32, 34–36, 38–40 |
 | 6 | Lookup, linking teams and refreshing pending matches. **Done 2026-12-11.** | 33, 37, 54, 56, 59, 60 |
-| 7 | Public profile and map | 42, 43 |
+| 7 | Public profile and map. **Done 2026-12-11; ordinary changes now expire the profile at once (see REVIEW.md, task 6).** | 42, 43 |
 | 8 | Demo mode | 51, 61 |
 | 9 | Offline: Serwist and the outbox | 62 |
 | 10 | Export and import; README and decision records | 13, 14, 57 |
