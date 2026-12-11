@@ -378,3 +378,70 @@ Commit: `b65c272` ("Step 8: demo mode").
 - **One cast:** the JSON import widens score pairs to `number[]`, so `demo-client.tsx`
   casts the file through `unknown` to `DemoCandidates` (commented). CI's rebuild check
   is what guarantees its shape.
+
+---
+
+## Task 8: Step 9, offline (Serwist and the outbox): DONE, with two gaps noted below
+
+Commit: `1012a5e` ("Step 9: offline logging with Serwist and the outbox").
+
+**Files:**
+- Worker: `src/app/sw.ts` (new); `next.config.ts` (Serwist wrapper, `no-cache` on `/sw.js`).
+- Outbox: `src/lib/outbox.ts` (pure rules), `src/stores/outbox.ts` (IndexedDB), `src/stores/local-db.ts`.
+- Changed: `src/stores/server-store.ts`, `src/app/log/log-client.tsx`; new `src/components/logging/OutboxBadge.tsx`.
+- Dependencies: `@serwist/next` and `serwist` 9.6.0 as dev dependencies. Both are already listed in
+  the design's `package.json` plan; the lockfile diff only adds lines.
+- Tests: `tests/unit/outbox.test.ts`, `tests/e2e/offline-queue.spec.ts` (the `offline` project).
+
+- **Service worker** (production build only):
+  - Precaches `/log`, the `_next/static` files (52 of them) and `/catalog.json`.
+  - Pages are network first, falling back to the last copy after 5 s.
+  - `/api/*` and other sites (map tiles) always go to the network.
+  - `next.config.ts` wraps the config only in the build phase, so `next dev` (Turbopack) and
+    `next start` never see Serwist's webpack hook.
+- **Outbox:** a match saved with no connection is checked locally (the same zod schema),
+  stored, and sent with `confirmNearDuplicate: true`. Sending happens on page load, on the
+  `online` event, and every 60 s, one entry at a time (a Web Lock covers other tabs). The
+  answers follow the design's table:
+  - 201 or 409 `already_logged` → removed;
+  - 401 → kept, "Sign in to send N waiting matches";
+  - 400 → marked "needs fixing" with the server's reasons;
+  - network error or 5xx → kept.
+- **Offline logging screen:**
+  - `/log` trusts the last sign-in answer stored in IndexedDB. Only an explicit "signed
+    out" closes it.
+  - Search uses the cached catalog plus the user's own teams and grounds, saved on each
+    online load.
+  - The ground suggestion uses the catalog's current home ground.
+  - `navigator.storage.persist()` is requested the first time a device sees you signed in.
+
+**Results:**
+- `lint`, `typecheck` and `build` are clean.
+- 278 of 278 unit and database tests pass, with 95.6% line coverage.
+- End-to-end: 36 pass and 3 are skipped by design, three full runs in a row. The offline test:
+  1. waits for the worker, then goes offline and reloads `/log`;
+  2. logs Everton v Fulham by hand and sees "1 waiting to send";
+  3. goes back online and sees "Saved 1 waiting match.";
+  4. checks that `/matches` shows the match exactly once.
+
+**Assumptions and questions:**
+- **Gap 1: refused outbox entries can only be discarded, not edited.** The design says
+  "the user edits or discards it". A refusal should be rare, because the entry is checked
+  locally before it's queued. The server would only refuse an unknown team or ground ID, or
+  a date in the future by server time. Editing would need the manual form to open
+  pre-filled from an outbox entry; I left that out to keep this step contained.
+- **Gap 2: `catalog.json` is precached with a content hash** rather than served
+  stale-while-revalidate as the design says. It only changes with a deploy, and a deploy
+  ships a new worker, so precaching gives the same freshness with no extra request. Say if
+  you want the design's rule instead.
+- **`/log` itself is served from the precache** (cache first), not network first. It's static
+  and the same for every user, and it's replaced when a new build's worker installs, so its
+  JavaScript always matches its HTML.
+- **Signed-in pages are kept in the `pages` cache** for the offline fallback, as the design
+  says. On a shared device, a signed-out person who goes offline could still see the last
+  cached `/matches`. That's fine for a one-person site, but worth knowing.
+- **No PNG icons yet.** The manifest uses `icon.svg`. iOS home-screen installs want a 180×180
+  `apple-touch-icon.png`, which needs an image tool or a designer; I left it for you.
+- **No Serwist update prompt:** the worker uses `skipWaiting` and `clientsClaim`, so a new
+  build takes over at once. Pages already open keep running their old JavaScript until they
+  reload.
