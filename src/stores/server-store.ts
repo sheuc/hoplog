@@ -187,6 +187,11 @@ export class ServerStore implements AttendanceStore {
     return (await this.catalogIndex()).search(query, kind);
   }
 
+  async groundLocation(groundId: string) {
+    const ground = (await this.catalogIndex()).ground(groundId);
+    return ground ? { latitude: ground.latitude, longitude: ground.longitude } : null;
+  }
+
   async catalogEntry(id: string, kind: 'team' | 'ground') {
     return (await this.catalogIndex()).entry(id, kind);
   }

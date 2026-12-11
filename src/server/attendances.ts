@@ -60,6 +60,8 @@ export function toAttendance(row: Row): Attendance {
     sourceMatchId: row.sourceMatchId,
     hidden: row.hidden,
     notes: row.notes,
+    rating: row.rating,
+    checkedIn: row.checkedIn,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -82,6 +84,8 @@ function toInput(a: Attendance): ValidAttendanceInput {
     source: a.source,
     sourceMatchId: a.sourceMatchId,
     notes: a.notes,
+    rating: a.rating,
+    checkedIn: a.checkedIn,
   };
 }
 
@@ -112,6 +116,8 @@ function inputColumns(input: ValidAttendanceInput) {
     source: input.source,
     sourceMatchId: input.sourceMatchId ?? null,
     notes: input.notes?.trim() || null,
+    rating: input.rating ?? null,
+    checkedIn: input.checkedIn ?? false,
   };
 }
 

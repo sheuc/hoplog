@@ -5,6 +5,22 @@ grounds you've visited, with stats and a shareable profile. At the ground it
 takes three taps: open the site, pick the match, log. With no signal, the match
 waits on the phone and is sent when the connection returns.
 
+From the log it also works out:
+
+- **stats:** countries, teams seen with their record in your matches, competitions,
+  years and records, plus distance travelled from a private home location;
+- **badges** for milestones and one-offs, each dated by the match that earned it;
+- **league ground checklists:** how many of each league's current grounds you've been to;
+- a **year in review** and **on this day**;
+- a **matchday calendar** with week streaks, and a **picture of your totals**
+  to save or share.
+
+Each match can have a 1–5 rating and an opt-in location check-in. The grounds
+page keeps a private wishlist and your own **ground lists** (with optional
+deadlines), draws **journey lines** from home, and shows which clubs you've seen
+visit your home club. The overview shows your club's **next fixtures**, and old
+matches can be **imported from a spreadsheet**.
+
 - **Try it:** the demo at `/demo` runs entirely in your browser on sample data;
   nothing is sent to the server.
 - **Status:** build steps 1–10 are done; the first deploy (step 11) is next.
@@ -53,6 +69,10 @@ waits on the phone and is sent when the connection returns.
   - signed-in pages render on each request.
 - **Sign-in** is GitHub only, limited to an approved list of GitHub IDs.
 
+- **Insights, badges and checklists** are pure functions in `src/lib`, worked out
+  when shown from the same rows as the stats. Hidden matches stay out of them on
+  the public profile.
+
 ### Decision records
 
 1. [0001: Stack](docs/decisions/0001-stack.md)
@@ -61,6 +81,8 @@ waits on the phone and is sent when the connection returns.
 4. [0004: Lookup at logging time](docs/decisions/0004-lookup-at-logging-time.md)
 5. [0005: The three rendering rules](docs/decisions/0005-rendering-rules.md)
 6. [0006: Provider and free-tier findings](docs/decisions/0006-provider-findings.md)
+7. [0007: Solo features from mobile trackers](docs/decisions/0007-solo-features.md)
+8. [0008: Features from a ground-mapping site](docs/decisions/0008-map-site-features.md)
 
 ## Running locally
 

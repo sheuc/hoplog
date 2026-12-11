@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { AppNav } from '@/components/AppNav';
+import { AppShell } from '@/components/shell/AppShell';
+import { Page } from '@/components/shell/Page';
 import { LogClient } from './log-client';
 
 export const metadata: Metadata = { title: 'Log a match' };
@@ -8,12 +9,10 @@ export const metadata: Metadata = { title: 'Log a match' };
 // The browser loads the user's data from /api/*.
 export default function LogPage() {
   return (
-    <>
-      <AppNav />
-      <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-6">
-        <h1 className="text-2xl font-bold">Log a match</h1>
+    <AppShell>
+      <Page title="Log a match" hideLogButton width="narrow">
         <LogClient />
-      </main>
-    </>
+      </Page>
+    </AppShell>
   );
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { formatMatchDate, formatResult } from '@/lib/format';
 import type { Attendance } from '@/lib/types';
+import { MatchMarks } from './MatchMarks';
 
 type Props = {
   attendances: Attendance[];
@@ -12,7 +13,7 @@ type Props = {
 export function MatchList({ attendances, competitionNames, linkToEdit = false }: Props) {
   if (attendances.length === 0) return <p className="text-stone-500">No matches yet.</p>;
   return (
-    <ol aria-label="Matches" className="flex flex-col divide-y divide-stone-200 rounded-md bg-white shadow-sm">
+    <ol aria-label="Matches" className="flex flex-col divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white shadow-sm">
       {attendances.map((a) => {
         const title = `${a.homeTeamName} v ${a.awayTeamName}`;
         return (
@@ -34,6 +35,7 @@ export function MatchList({ attendances, competitionNames, linkToEdit = false }:
               <span className="font-normal text-stone-700">{formatResult(a.status, a.score)}</span>
             </span>
             <span className="text-sm text-stone-500">{a.groundName}</span>
+            <MatchMarks rating={a.rating} checkedIn={a.checkedIn} />
           </li>
         );
       })}

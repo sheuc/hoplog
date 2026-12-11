@@ -1,13 +1,9 @@
 import type { ReactNode } from 'react';
-import { AppNav } from '@/components/AppNav';
+import { AppShell } from '@/components/shell/AppShell';
 
 // Signed-in pages rendered on each request. Each page reads the session
-// inside a <Suspense> boundary, as Cache Components requires.
+// inside a <Suspense> boundary, as Cache Components requires, and wraps its
+// content in <Page> for the header bar.
 export default function AppLayout({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <AppNav />
-      <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6">{children}</main>
-    </>
-  );
+  return <AppShell>{children}</AppShell>;
 }

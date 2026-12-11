@@ -22,7 +22,7 @@ export function CandidateList({ candidates, competitionNames, logged, onPick }: 
       {[...groups].map(([competitionId, matches]) => (
         <section key={competitionId} aria-label={competitionNames.get(competitionId) ?? competitionId}>
           <h2 className="mb-1 text-sm font-semibold text-stone-600">{competitionNames.get(competitionId) ?? competitionId}</h2>
-          <ul className="flex flex-col divide-y divide-stone-200 rounded-md bg-white shadow-sm">
+          <ul className="flex flex-col divide-y divide-stone-200 rounded-xl border border-stone-200 bg-white shadow-sm">
             {matches.map((c) => (
               <li key={c.providerMatchId}>
                 <button
@@ -38,7 +38,7 @@ export function CandidateList({ candidates, competitionNames, logged, onPick }: 
                       {time.format(new Date(c.kickoffUtc))} · {formatResult(c.status, c.score)}
                     </span>
                   </span>
-                  {logged.has(c.providerMatchId) && <span className="text-xs text-green-800">Logged</span>}
+                  {logged.has(c.providerMatchId) && <span className="text-xs text-brand-700">Logged</span>}
                 </button>
               </li>
             ))}

@@ -17,6 +17,7 @@ export function buildCatalogJson(catalog: Catalog, today: string): CatalogJson {
   const aliasesByTeam = Map.groupBy(catalog.teamAliases, (a) => a.team_id);
   const namesByGround = Map.groupBy(catalog.groundNames, (n) => n.ground_id);
   const homesByTeam = Map.groupBy(catalog.teamHomeGrounds, (h) => h.team_id);
+  const membersByCompetition = Map.groupBy(catalog.competitionTeams, (m) => m.competition_id);
 
   return {
     version: 1,
@@ -26,6 +27,8 @@ export function buildCatalogJson(catalog: Catalog, today: string): CatalogJson {
       countryCode: c.country_code,
       timeZone: c.time_zone,
       footballDataCode: c.football_data_code,
+      teamIds: (membersByCompetition.get(c.id) ?? []).map((m) => m.team_id),
+      season: membersByCompetition.get(c.id)?.[0]?.season ?? null,
     })),
     teams: catalog.teams.map((t) => ({
       id: t.id,

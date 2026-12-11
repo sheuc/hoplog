@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CatalogError, loadCatalog, rangesOverlap } from '@/db/seed/catalog';
+import { CATALOG_FILES, CatalogError, loadCatalog, rangesOverlap } from '@/db/seed/catalog';
 import { pickNameOn } from '@/server/catalog';
 
 const FIXTURE = 'tests/fixtures/seed';
@@ -39,8 +39,7 @@ describe('loadCatalog', () => {
   /** Copies the fixture with some files replaced. */
   function catalogWith(files: Record<string, string>): string {
     dir = mkdtempSync(join(tmpdir(), 'catalog-'));
-    for (const file of ['competitions', 'teams', 'team-aliases', 'grounds', 'ground-names', 'team-home-grounds']) {
-      const name = `${file}.csv`;
+    for (const name of Object.values(CATALOG_FILES)) {
       const content = files[name] ?? readFileSync(join(FIXTURE, name), 'utf8');
       writeFileSync(join(dir, name), content);
     }
@@ -105,5 +104,26 @@ describe('loadCatalog', () => {
         'cu-white-hart-lane,White Hart Lane,2017-02-30,,false\n',
     });
     expect(problems.some((p) => p.startsWith('ground-names.csv:2 valid_from'))).toBe(true);
+  });
+
+  it('checks league members: known league and team, no repeats, a season label', () => {
+    const problems = problemsFor({
+      'competition-teams.csv': [
+        'competition_id,team_id,season',
+        'eng-1,cu-tottenham,2026–27',
+        'eng-1,cu-tottenham,2026–27',
+        'xyz-9,cu-inter,2026',
+        'ita-1,cu-nobody,2026',
+        'ita-1,cu-milan,next year',
+      ].join('\n'),
+    });
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('competition-teams.csv:3 duplicate team cu-tottenham in eng-1'),
+        expect.stringContaining('competition-teams.csv:4 unknown competition xyz-9'),
+        expect.stringContaining('competition-teams.csv:5 unknown team cu-nobody'),
+        expect.stringContaining('competition-teams.csv:6 season'),
+      ]),
+    );
   });
 });

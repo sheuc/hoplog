@@ -6,12 +6,13 @@
 //   replaced wholesale, so the CSV is the single source of truth for them.
 // - A team's football_data_team_id is only overwritten by a non-empty CSV
 //   value, so a link the user made in the app survives a re-seed.
+// - Each catalog league's member list (competition-teams.csv) is replaced wholesale.
 // - Catalog rows missing from the CSV are left alone: attendances may use them.
 
 import 'server-only';
 import { inArray, sql } from 'drizzle-orm';
 import type { Database } from '../client';
-import { competitions, groundNames, grounds, teamHomeGrounds, teams } from '../schema';
+import { competitions, competitionTeams, groundNames, grounds, teamHomeGrounds, teams } from '../schema';
 import { normalizeName } from '@/lib/normalize';
 import type { Catalog } from './catalog';
 
@@ -21,6 +22,7 @@ export type SeedCounts = {
   grounds: number;
   groundNames: number;
   teamHomeGrounds: number;
+  competitionTeams: number;
 };
 
 const CHUNK = 500;
@@ -161,12 +163,19 @@ export async function applyCatalog(db: Database, catalog: Catalog): Promise<Seed
     });
     for (const batch of chunks(homeRows)) await tx.insert(teamHomeGrounds).values(batch);
 
+    // Each catalog league's member list is replaced wholesale.
+    const competitionIds = catalog.competitions.map((c) => c.id);
+    if (competitionIds.length > 0) await tx.delete(competitionTeams).where(inArray(competitionTeams.competitionId, competitionIds));
+    const memberRows = catalog.competitionTeams.map((m) => ({ competitionId: m.competition_id, teamId: m.team_id, season: m.season }));
+    for (const batch of chunks(memberRows)) await tx.insert(competitionTeams).values(batch);
+
     return {
       competitions: catalog.competitions.length,
       teams: catalog.teams.length,
       grounds: catalog.grounds.length,
       groundNames: nameRows.length,
       teamHomeGrounds: homeRows.length,
+      competitionTeams: memberRows.length,
     };
   });
 }

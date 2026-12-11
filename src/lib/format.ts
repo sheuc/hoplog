@@ -39,3 +39,32 @@ export const STATUS_LABELS: Record<AttendanceStatus, string> = {
   cancelled: 'Cancelled',
   awarded: 'Awarded (not played)',
 };
+
+const UK_NATIONS: Record<string, string> = {
+  'GB-ENG': 'England',
+  'GB-SCT': 'Scotland',
+  'GB-WLS': 'Wales',
+  'GB-NIR': 'Northern Ireland',
+};
+
+let regionNames: Intl.DisplayNames | null | undefined;
+
+/** "England" for GB-ENG, "Spain" for ES; the code itself if it isn't known. */
+export function countryName(code: string): string {
+  if (UK_NATIONS[code]) return UK_NATIONS[code];
+  if (regionNames === undefined) {
+    try {
+      regionNames = new Intl.DisplayNames(['en-GB'], { type: 'region' });
+    } catch {
+      regionNames = null;
+    }
+  }
+  try {
+    return regionNames?.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** "1,234 km". */
+export const formatKm = (km: number): string => `${Math.round(km).toLocaleString('en-GB')} km`;

@@ -32,6 +32,10 @@ export type CatalogJsonCompetition = {
   countryCode: string;
   timeZone: string;
   footballDataCode: string | null;
+  /** The league's current clubs, for the ground checklists. Optional in caches older than this field. */
+  teamIds?: string[];
+  /** The season `teamIds` is for: "2026–27" or "2026". */
+  season?: string | null;
 };
 
 export type CatalogJson = {

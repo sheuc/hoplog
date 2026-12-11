@@ -15,6 +15,7 @@ export const CATALOG_FILES = {
   grounds: 'grounds.csv',
   groundNames: 'ground-names.csv',
   teamHomeGrounds: 'team-home-grounds.csv',
+  competitionTeams: 'competition-teams.csv',
 } as const;
 
 const CATALOG_ID = /^(wd-Q[1-9]\d*|cu-[a-z0-9]+(-[a-z0-9]+)*)$/;
@@ -94,6 +95,12 @@ const teamHomeGroundRow = z.object({
   valid_to: optional(isoDate),
 });
 
+const competitionTeamRow = z.object({
+  competition_id: z.string().min(1),
+  team_id: z.string().min(1),
+  season: z.string().regex(/^\d{4}(–\d{2})?$/, 'must look like 2026–27 or 2026'),
+});
+
 /** A parsed row plus where it came from, for error messages. */
 export type Located<T> = T & { readonly line: number };
 
@@ -104,6 +111,7 @@ export type Catalog = {
   grounds: Located<z.infer<typeof groundRow>>[];
   groundNames: Located<z.infer<typeof groundNameRow>>[];
   teamHomeGrounds: Located<z.infer<typeof teamHomeGroundRow>>[];
+  competitionTeams: Located<z.infer<typeof competitionTeamRow>>[];
 };
 
 export class CatalogError extends Error {
@@ -242,6 +250,18 @@ export function validateCatalog(catalog: Catalog): string[] {
     checkRange(home, f.teamHomeGrounds, problems);
   }
 
+  const competitionIds = new Set(catalog.competitions.map((c) => c.id));
+  const members = new Set<string>();
+  for (const member of catalog.competitionTeams) {
+    if (!competitionIds.has(member.competition_id)) {
+      problems.push(`${f.competitionTeams}:${member.line} unknown competition ${member.competition_id}`);
+    }
+    if (!teamIds.has(member.team_id)) problems.push(`${f.competitionTeams}:${member.line} unknown team ${member.team_id}`);
+    const key = `${member.competition_id}|${member.team_id}`;
+    if (members.has(key)) problems.push(`${f.competitionTeams}:${member.line} duplicate team ${member.team_id} in ${member.competition_id}`);
+    members.add(key);
+  }
+
   const groundsWithOfficialName = new Set(catalog.groundNames.filter((n) => !n.is_alias).map((n) => n.ground_id));
   for (const ground of catalog.grounds) {
     if (!groundsWithOfficialName.has(ground.id)) {
@@ -272,6 +292,7 @@ export function loadCatalog(dir: string): Catalog {
     grounds: readCsv(dir, f.grounds, groundRow, problems),
     groundNames: readCsv(dir, f.groundNames, groundNameRow, problems),
     teamHomeGrounds: readCsv(dir, f.teamHomeGrounds, teamHomeGroundRow, problems),
+    competitionTeams: readCsv(dir, f.competitionTeams, competitionTeamRow, problems),
   };
   problems.push(...validateCatalog(catalog));
   if (problems.length > 0) throw new CatalogError(problems);

@@ -1,1 +1,20 @@
 @import 'tailwindcss';
+
+/*
+ * Hoplog's palette: a deep floodlight blue, with amber for ratings, the
+ * wishlist and highlights. Every brand colour in the app is `brand-*`, so the
+ * palette can change here alone.
+ */
+@theme {
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dce6ff;
+  --color-brand-200: #c0d1ff;
+  --color-brand-300: #94b1fd;
+  --color-brand-400: #6287f8;
+  --color-brand-500: #3d63ef;
+  --color-brand-600: #2846d6;
+  --color-brand-700: #2137ae;
+  --color-brand-800: #1f318b;
+  --color-brand-900: #1d2c6c;
+  --color-brand-950: #131b42;
+}

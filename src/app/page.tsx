@@ -10,7 +10,7 @@ export default function HomePage() {
         taps: open, pick the match, log.
       </p>
       <div className="flex flex-wrap gap-3">
-        <Link href="/demo" className="rounded-md bg-green-800 px-4 py-3 font-medium text-white">
+        <Link href="/demo" className="rounded-md bg-brand-700 px-4 py-3 font-medium text-white">
           Try it
         </Link>
         {AUTHOR_HANDLE && (

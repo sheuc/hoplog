@@ -4,7 +4,7 @@
 import 'server-only';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import type { Database, Queryable } from '@/db/client';
-import { attendances, competitions, groundNames, grounds, teams, user } from '@/db/schema';
+import { attendances, collectionGrounds, collections, competitions, groundNames, grounds, teams, user, wishlistGrounds } from '@/db/schema';
 import {
   EXPORT_FORMAT,
   EXPORT_VERSION,
@@ -18,11 +18,15 @@ import {
   type TeamRef,
 } from '@/lib/export-format';
 import { ZodError } from 'zod';
+import { COLLECTIONS_MAX } from '@/lib/collections';
+import { metresBetween } from '@/lib/geo';
 import { normalizeName } from '@/lib/normalize';
 import { todayUtc } from '@/lib/timezone';
 import { attendanceInputSchema, toIssues, type Issue } from '@/lib/types';
 import { scoreColumns, toAttendance } from './attendances';
 import { createGround, createTeam, pickNameOn } from './catalog';
+import { collectionsForExport } from './collections';
+import { wishlistGroundIds } from './wishlist';
 
 type GroundRow = typeof grounds.$inferSelect;
 
@@ -49,11 +53,15 @@ export async function buildExport(db: Database, userId: string, now: Date): Prom
     .from(attendances)
     .where(eq(attendances.userId, userId))
     .orderBy(asc(attendances.localDate), asc(attendances.createdAt));
+  const wishlist = await wishlistGroundIds(db, userId);
+  const lists = await collectionsForExport(db, userId);
 
   const ownTeamIds = new Set(ownTeams.map((t) => t.id));
   const ownGroundIds = new Set(ownGrounds.map((g) => g.id));
   const catalogTeamIds = [...new Set(rows.flatMap((r) => [r.homeTeamId, r.awayTeamId]))].filter((id) => !ownTeamIds.has(id));
-  const catalogGroundIds = [...new Set(rows.map((r) => r.groundId))].filter((id) => !ownGroundIds.has(id));
+  const catalogGroundIds = [...new Set([...rows.map((r) => r.groundId), ...wishlist, ...lists.flatMap((l) => l.groundIds)])].filter(
+    (id) => !ownGroundIds.has(id),
+  );
   const catalogTeams = catalogTeamIds.length ? await db.select().from(teams).where(inArray(teams.id, catalogTeamIds)) : [];
   const catalogGrounds = catalogGroundIds.length
     ? await db.select().from(grounds).where(inArray(grounds.id, catalogGroundIds))
@@ -103,22 +111,19 @@ export async function buildExport(db: Database, userId: string, now: Date): Prom
         sourceMatchId: a.sourceMatchId,
         hidden: a.hidden,
         notes: a.notes,
+        rating: a.rating,
+        checkedIn: a.checkedIn,
         createdAt: a.createdAt,
       };
     }),
+    wishlist: wishlist.map(groundRef),
+    collections: lists.map((l) => ({ name: l.name, deadline: l.deadline, grounds: l.groundIds.map(groundRef) })),
   };
   await db.update(user).set({ lastExportedAt: now }).where(eq(user.id, userId));
   return file;
 }
 
-/** Distance in metres between two points (haversine). */
-export function metresBetween(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
-  const rad = (d: number) => (d * Math.PI) / 180;
-  const dLat = rad(b.latitude - a.latitude);
-  const dLon = rad(b.longitude - a.longitude);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(dLon / 2) ** 2;
-  return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
-}
+export { metresBetween } from '@/lib/geo';
 
 const SAME_GROUND_METRES = 100;
 
@@ -355,12 +360,50 @@ export async function importExport(
           groundSource: a.groundSource,
           hidden: a.hidden,
           notes: a.notes?.trim() || null,
+          rating: a.rating,
+          checkedIn: a.checkedIn && a.datePrecision === 'day',
           createdAt: new Date(a.createdAt),
         })
         .onConflictDoNothing()
         .returning({ id: attendances.id });
       if (inserted.length > 0) result.created += 1;
       else result.skipped += 1;
+    }
+
+    // The wishlist: a ground that can't be found or made is left out, not an error.
+    for (const ref of file.wishlist) {
+      let groundId: string;
+      try {
+        groundId = await resolver.ground(ref);
+      } catch (error) {
+        if (error instanceof ImportFailure) continue;
+        throw error;
+      }
+      await tx.insert(wishlistGrounds).values({ userId, groundId }).onConflictDoNothing();
+    }
+
+    // Ground lists: merged into a list of the same name if there is one. As
+    // with the wishlist, a ground that can't be found or made is left out.
+    const existing = await tx.select().from(collections).where(eq(collections.userId, userId));
+    const byName = new Map(existing.map((c) => [c.name.toLowerCase(), c.id]));
+    for (const list of file.collections) {
+      let id = byName.get(list.name.toLowerCase());
+      if (!id) {
+        if (byName.size >= COLLECTIONS_MAX) continue;
+        id = crypto.randomUUID();
+        await tx.insert(collections).values({ id, userId, name: list.name, deadline: list.deadline });
+        byName.set(list.name.toLowerCase(), id);
+      }
+      for (const ref of list.grounds) {
+        let groundId: string;
+        try {
+          groundId = await resolver.ground(ref);
+        } catch (error) {
+          if (error instanceof ImportFailure) continue;
+          throw error;
+        }
+        await tx.insert(collectionGrounds).values({ collectionId: id, groundId }).onConflictDoNothing();
+      }
     }
     return { ok: result };
   });

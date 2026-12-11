@@ -4,6 +4,7 @@
 
 import type { CatalogHit, CatalogKind } from '@/lib/catalog-search';
 import type { CatalogJsonCompetition } from '@/lib/catalog-json';
+import type { LatLng } from '@/lib/geo';
 import type {
   Attendance,
   AttendanceInput,
@@ -43,6 +44,8 @@ export interface AttendanceStore {
   /** A team or ground by ID, for showing a suggestion or an existing choice. */
   catalogEntry(id: string, kind: CatalogKind): Promise<CatalogHit | null>;
   competitions(): Promise<CatalogJsonCompetition[]>;
+  /** A ground's coordinates, for checking in. Works offline from the cached catalog. */
+  groundLocation(groundId: string): Promise<LatLng | null>;
   suggestHomeGround(teamId: string, date: string): Promise<string | null>;
   createTeam(input: NewTeam): Promise<CatalogHit>;
   createGround(input: NewGround): Promise<CatalogHit>;

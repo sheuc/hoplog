@@ -12,6 +12,7 @@
 
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -20,6 +21,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -54,10 +56,23 @@ export const user = pgTable(
     handle: text().unique(),
     profilePublic: boolean().notNull().default(false),
     lastExportedAt: timestamp({ withTimezone: true }),
+    /** Private, rounded to 2 decimal places (about 1 km). Only for distance stats. */
+    homeLatitude: doublePrecision(),
+    homeLongitude: doublePrecision(),
+    /** Chosen by the user in settings; never worked out from their log. */
+    homeTeamId: text().references((): AnyPgColumn => teams.id, { onDelete: 'set null' }),
+    homeCity: text(),
   },
   (t) => [
     check('user_handle_format', sql`${t.handle} IS NULL OR ${t.handle} ~ '^[a-z0-9-]{3,30}$'`),
     check('user_public_needs_handle', sql`NOT ${t.profilePublic} OR ${t.handle} IS NOT NULL`),
+    check(
+      'user_home_location',
+      sql`(${t.homeLatitude} IS NULL) = (${t.homeLongitude} IS NULL)
+        AND coalesce(${t.homeLatitude} BETWEEN -90 AND 90, true)
+        AND coalesce(${t.homeLongitude} BETWEEN -180 AND 180, true)`,
+    ),
+    check('user_home_city', sql`${t.homeCity} IS NULL OR char_length(${t.homeCity}) BETWEEN 1 AND 60`),
   ],
 );
 
@@ -203,6 +218,25 @@ export const groundNames = pgTable(
   ],
 );
 
+/**
+ * A league's current teams, for the ground checklists. Replaced wholesale on
+ * each seed from data/seed/competition-teams.csv.
+ */
+export const competitionTeams = pgTable(
+  'competition_teams',
+  {
+    competitionId: text()
+      .notNull()
+      .references(() => competitions.id, { onDelete: 'cascade' }),
+    teamId: text()
+      .notNull()
+      .references(() => teams.id, { onDelete: 'cascade' }),
+    /** The season the list is for, as a label: "2026–27" or "2026". */
+    season: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.competitionId, t.teamId] })],
+);
+
 /** Only suggests a ground; a logged match always stores its own. */
 export const teamHomeGrounds = pgTable(
   'team_home_grounds',
@@ -288,6 +322,10 @@ export const attendances = pgTable(
     hidden: boolean().notNull().default(false),
     /** Never shown publicly. */
     notes: text(),
+    /** The user's 1–5 rating of the match. */
+    rating: smallint(),
+    /** The browser reported a position near the ground when the match was logged. Self-attested. */
+    checkedIn: boolean().notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -318,6 +356,8 @@ export const attendances = pgTable(
       'attendances_extra_scores_need_regular',
       sql`${t.homeRt} IS NOT NULL OR (${t.homeEt} IS NULL AND ${t.homePen} IS NULL)`,
     ),
+    check('attendances_rating', sql`${t.rating} IS NULL OR ${t.rating} BETWEEN 1 AND 5`),
+    check('attendances_check_in_needs_day', sql`NOT ${t.checkedIn} OR ${t.datePrecision} = 'day'`),
     check(
       'attendances_approximate_date_start',
       sql`(${t.datePrecision} <> 'month' OR extract(day FROM ${t.localDate}) = 1)
@@ -325,4 +365,61 @@ export const attendances = pgTable(
           OR (extract(day FROM ${t.localDate}) = 1 AND extract(month FROM ${t.localDate}) = 1))`,
     ),
   ],
+);
+
+// ---------------------------------------------------------------------------
+// Wishlist
+// ---------------------------------------------------------------------------
+
+/** Grounds the user wants to visit. Private. A ground stays listed after a visit; pages tick it off. */
+export const wishlistGrounds = pgTable(
+  'wishlist_grounds',
+  {
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    groundId: text()
+      .notNull()
+      .references(() => grounds.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.groundId] })],
+);
+
+// ---------------------------------------------------------------------------
+// Collections
+// ---------------------------------------------------------------------------
+
+/** The user's own named ground lists, such as "London grounds". Private. */
+export const collections = pgTable(
+  'collections',
+  {
+    id: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    /** Optional: the date the user wants the list done by. */
+    deadline: day(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('collections_user').on(t.userId),
+    uniqueIndex('collections_user_name').on(t.userId, sql`lower(${t.name})`),
+    check('collections_name_length', sql`char_length(${t.name}) BETWEEN 1 AND 60`),
+  ],
+);
+
+export const collectionGrounds = pgTable(
+  'collection_grounds',
+  {
+    collectionId: text()
+      .notNull()
+      .references(() => collections.id, { onDelete: 'cascade' }),
+    groundId: text()
+      .notNull()
+      .references(() => grounds.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.collectionId, t.groundId] })],
 );

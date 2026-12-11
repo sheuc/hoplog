@@ -56,7 +56,7 @@ export function EntityPicker({ label, kind, store, value, onChange, note, error 
           </span>
           <button
             type="button"
-            className="text-sm text-green-800 underline"
+            className="text-sm text-brand-700 underline"
             onClick={() => onChange(null)}
             aria-label={`Change ${label.toLowerCase()}`}
           >
@@ -95,7 +95,7 @@ export function EntityPicker({ label, kind, store, value, onChange, note, error 
             </li>
           ))}
           <li>
-            <button type="button" className="w-full px-3 py-2 text-left text-green-800" onClick={() => setCreating(true)}>
+            <button type="button" className="w-full px-3 py-2 text-left text-brand-700" onClick={() => setCreating(true)}>
               Add “{query.trim()}” as a new {kind}
             </button>
           </li>
@@ -162,7 +162,7 @@ function NewTeamFields({ store, initialName, onCreated, onCancel }: NewProps) {
       </select>
       {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" disabled={busy} onClick={create} className="rounded-md bg-green-800 px-3 py-2 text-white">
+        <button type="button" disabled={busy} onClick={create} className="rounded-md bg-brand-700 px-3 py-2 text-white">
           Add team
         </button>
         <button type="button" onClick={onCancel} className="px-3 py-2">
@@ -234,7 +234,7 @@ function NewGroundFields({ store, initialName, onCreated, onCancel }: NewProps) 
       </div>
       {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex gap-2">
-        <button type="button" disabled={busy} onClick={create} className="rounded-md bg-green-800 px-3 py-2 text-white">
+        <button type="button" disabled={busy} onClick={create} className="rounded-md bg-brand-700 px-3 py-2 text-white">
           Add ground
         </button>
         <button type="button" onClick={onCancel} className="px-3 py-2">

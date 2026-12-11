@@ -38,7 +38,7 @@ export default function SourcesPage() {
       <ul className="flex flex-col gap-3">
         {SOURCES.map((s) => (
           <li key={s.name}>
-            <a href={s.href} className="font-medium text-green-800 underline" rel="noreferrer">
+            <a href={s.href} className="font-medium text-brand-700 underline" rel="noreferrer">
               {s.name}
             </a>
             <p className="text-sm text-stone-600">{s.what}</p>

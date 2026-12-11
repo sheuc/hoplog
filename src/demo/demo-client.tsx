@@ -23,8 +23,8 @@ export function DemoClient() {
   const [generation, setGeneration] = useState(0);
 
   const refresh = useCallback(() => {
-    store.profileRows().then(
-      (rows) => setSummary(summarizeProfile(rows, 'private')),
+    Promise.all([store.profileRows(), store.checklistDefs()]).then(
+      ([rows, checklists]) => setSummary(summarizeProfile(rows, 'private', { checklists })),
       () => setSummary(summarizeProfile([], 'private')),
     );
   }, [store]);

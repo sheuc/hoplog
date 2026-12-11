@@ -2,6 +2,7 @@
 
 // Export (the backup) and import, with the "last export" reminder.
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { StoreError } from '@/stores/attendance-store';
@@ -9,7 +10,7 @@ import { downloadExport, importFile } from '@/stores/backup';
 
 type Props = { reminder: { text: string; overdue: boolean } };
 
-const button = 'rounded-md bg-green-800 px-3 py-2 text-sm text-white disabled:opacity-60';
+const button = 'rounded-md bg-brand-700 px-3 py-2 text-sm text-white disabled:opacity-60';
 
 export function BackupSection({ reminder }: Props) {
   const router = useRouter();
@@ -88,6 +89,13 @@ export function BackupSection({ reminder }: Props) {
           Import
         </button>
       </div>
+
+      <p className="text-sm text-stone-600">
+        Keeping your matches in a spreadsheet?{' '}
+        <Link href="/import" className="text-brand-700 underline">
+          Import from a spreadsheet
+        </Link>
+      </p>
 
       <div aria-live="polite" className="flex flex-col gap-1 text-sm">
         {message && <p>{message}</p>}

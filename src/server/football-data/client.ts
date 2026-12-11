@@ -14,6 +14,8 @@ export type FootballDataClient = {
   fetchMatches(dateFrom: string, dateTo: string, competitionCodes: readonly string[]): Promise<FetchResult<ProviderMatch[]>>;
   fetchByIds(ids: readonly number[]): Promise<FetchResult<ProviderMatch[]>>;
   fetchOne(id: number): Promise<FetchResult<ProviderMatch>>;
+  /** A team's matches with `dateFrom <= date <= dateTo`, every competition the plan covers. */
+  fetchTeamMatches(teamId: number, dateFrom: string, dateTo: string): Promise<FetchResult<ProviderMatch[]>>;
 };
 
 export type ClientOptions = {
@@ -71,6 +73,9 @@ export function createFootballDataClient(options: ClientOptions = {}): FootballD
     },
     fetchOne(id) {
       return get(`/v4/matches/${id}`, providerMatchSchema);
+    },
+    fetchTeamMatches(teamId, dateFrom, dateTo) {
+      return get(`/v4/teams/${teamId}/matches?${new URLSearchParams({ dateFrom, dateTo })}`, list);
     },
   };
 }

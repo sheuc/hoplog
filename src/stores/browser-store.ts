@@ -6,6 +6,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { CatalogJson, CatalogJsonGround, CatalogJsonTeam } from '@/lib/catalog-json';
 import type { CatalogKind } from '@/lib/catalog-search';
+import { checklistDefsFromCatalog, type ChecklistDef } from '@/lib/checklists';
 import { nearDuplicates, sameFixture } from '@/lib/duplicates';
 import type { ProfileRow } from '@/lib/profile';
 import { todayUtc } from '@/lib/timezone';
@@ -216,6 +217,11 @@ export class BrowserStore implements AttendanceStore {
     return (await this.catalogIndex()).search(query, kind);
   }
 
+  async groundLocation(groundId: string) {
+    const ground = (await this.catalogIndex()).ground(groundId);
+    return ground ? { latitude: ground.latitude, longitude: ground.longitude } : null;
+  }
+
   async catalogEntry(id: string, kind: CatalogKind) {
     return (await this.catalogIndex()).entry(id, kind);
   }
@@ -281,6 +287,11 @@ export class BrowserStore implements AttendanceStore {
     await (await this.open()).delete('attendances', id);
   }
 
+  /** League ground checklists from catalog.json (demo mode has no database). */
+  async checklistDefs(): Promise<ChecklistDef[]> {
+    return checklistDefsFromCatalog((await this.catalogIndex()).catalog);
+  }
+
   /** The demo's matches with ground and competition details, for the profile view. */
   async profileRows(): Promise<ProfileRow[]> {
     const index = await this.catalogIndex();
@@ -315,5 +326,7 @@ function toStored(input: ValidAttendanceInput) {
     source: input.source,
     sourceMatchId: input.sourceMatchId ?? null,
     notes: input.notes?.trim() || null,
+    rating: input.rating ?? null,
+    checkedIn: input.checkedIn ?? false,
   };
 }

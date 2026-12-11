@@ -15,6 +15,8 @@ import {
   GROUND_SOURCES,
   scoreSchema,
 } from './types';
+import { COLLECTION_GROUNDS_MAX, COLLECTION_NAME_MAX, COLLECTIONS_MAX } from './collections';
+import { isIsoDate } from './timezone';
 
 export const EXPORT_FORMAT = 'match-tracker-export';
 export const EXPORT_VERSION = 1;
@@ -54,6 +56,9 @@ export const exportAttendanceSchema = z.object({
   sourceMatchId: z.number().int().positive().nullable(),
   hidden: z.boolean(),
   notes: z.string().max(2000).nullable(),
+  // Added after version 1 shipped; optional so older files still import.
+  rating: z.number().int().min(1).max(5).nullable().default(null),
+  checkedIn: z.boolean().default(false),
   createdAt: z.iso.datetime({ offset: true }),
 });
 
@@ -65,9 +70,22 @@ export const exportFileSchema = z.object({
   teams: z.array(exportTeamSchema).max(10_000),
   grounds: z.array(exportGroundSchema).max(10_000),
   attendances: z.array(exportAttendanceSchema).max(20_000),
+  /** Grounds on the wishlist. Optional: older files have none. */
+  wishlist: z.array(groundRefSchema).max(10_000).default([]),
+  /** The user's own ground lists. Optional: older files have none. */
+  collections: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(COLLECTION_NAME_MAX),
+        deadline: z.string().refine(isIsoDate, 'Not a date').nullable(),
+        grounds: z.array(groundRefSchema).max(COLLECTION_GROUNDS_MAX),
+      }),
+    )
+    .max(COLLECTIONS_MAX)
+    .default([]),
 });
 
-export type ExportFile = z.infer<typeof exportFileSchema>;
+export type ExportFile = z.output<typeof exportFileSchema>;
 export type ExportTeam = z.infer<typeof exportTeamSchema>;
 export type ExportGround = z.infer<typeof exportGroundSchema>;
 export type ExportAttendance = z.infer<typeof exportAttendanceSchema>;

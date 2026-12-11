@@ -1,13 +1,15 @@
 'use client';
 
 // The confirm step: check the suggested ground (or pick one), link any team
-// the catalog doesn't know yet, then "Log".
+// the catalog doesn't know yet, then "Log". With check-in on, "Log" first
+// compares the browser's position with the ground's.
 
 import { useState } from 'react';
 import type { CatalogHit } from '@/lib/catalog-search';
 import { formatResult } from '@/lib/format';
 import type { AttendanceInput, Candidate, CandidateTeam } from '@/lib/types';
 import { StoreError, type AttendanceStore } from '@/stores/attendance-store';
+import { CheckInToggle, useCheckIn } from './CheckIn';
 import { EntityPicker } from './EntityPicker';
 
 type Props = {
@@ -27,6 +29,8 @@ export function ConfirmMatch({ store, candidate, busy, onLog, onBack }: Props) {
   );
   const [groundSource, setGroundSource] = useState(suggested ? suggested.groundSource : 'user');
   const [error, setError] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const checkIn = useCheckIn(store, candidate.localDate);
 
   async function link(side: 'home' | 'away', team: CandidateTeam, hit: CatalogHit | null) {
     if (!hit) return;
@@ -52,8 +56,16 @@ export function ConfirmMatch({ store, candidate, busy, onLog, onBack }: Props) {
     }
   }
 
-  function log() {
+  async function log() {
     if (!home.teamId || !away.teamId || !ground) return;
+    setError(null);
+    setLocating(checkIn.available && checkIn.enabled);
+    const check = await checkIn.verify(ground.id);
+    setLocating(false);
+    if ('error' in check) {
+      setError(check.error);
+      return;
+    }
     onLog({
       localDate: candidate.localDate,
       datePrecision: 'day',
@@ -67,13 +79,14 @@ export function ConfirmMatch({ store, candidate, busy, onLog, onBack }: Props) {
       score: candidate.score,
       source: 'lookup',
       sourceMatchId: candidate.providerMatchId,
+      ...(check.checkedIn && { checkedIn: true }),
     });
   }
 
   const ready = !!(home.teamId && away.teamId && ground);
 
   return (
-    <section aria-label="Confirm match" className="flex flex-col gap-4 rounded-md bg-white p-4 shadow-sm">
+    <section aria-label="Confirm match" className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
       <header>
         <h2 className="text-lg font-semibold">
           {home.providerName} v {away.providerName}
@@ -113,6 +126,8 @@ export function ConfirmMatch({ store, candidate, busy, onLog, onBack }: Props) {
         note={groundSource === 'home_ground_history' ? 'The home team’s ground on this date' : undefined}
       />
 
+      <CheckInToggle checkIn={checkIn} />
+
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}
@@ -121,11 +136,11 @@ export function ConfirmMatch({ store, candidate, busy, onLog, onBack }: Props) {
       <div className="flex gap-2">
         <button
           type="button"
-          disabled={!ready || busy}
+          disabled={!ready || busy || locating}
           onClick={log}
-          className="flex-1 rounded-md bg-green-800 px-4 py-3 font-medium text-white disabled:opacity-60"
+          className="flex-1 rounded-md bg-brand-700 px-4 py-3 font-medium text-white disabled:opacity-60"
         >
-          {busy ? 'Saving…' : 'Log'}
+          {locating ? 'Checking location…' : busy ? 'Saving…' : 'Log'}
         </button>
         <button type="button" onClick={onBack} className="px-4 py-3">
           Back
