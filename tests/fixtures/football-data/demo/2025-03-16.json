@@ -1,0 +1,196 @@
+{
+  "filters": {},
+  "resultSet": {
+    "count": 4
+  },
+  "matches": [
+    {
+      "area": {
+        "id": 0,
+        "name": "England",
+        "code": "ENG"
+      },
+      "competition": {
+        "id": 2021,
+        "name": "Premier League",
+        "code": "PL",
+        "type": "LEAGUE"
+      },
+      "id": 9200011,
+      "utcDate": "2025-03-16T14:00:00Z",
+      "status": "FINISHED",
+      "matchday": 28,
+      "stage": "REGULAR_SEASON",
+      "group": null,
+      "lastUpdated": "2025-04-01T08:00:00Z",
+      "homeTeam": {
+        "id": 73,
+        "name": "Tottenham Hotspur FC",
+        "shortName": null,
+        "tla": null,
+        "crest": "https://crests.football-data.org/73.png"
+      },
+      "awayTeam": {
+        "id": 66,
+        "name": "Manchester United FC",
+        "shortName": null,
+        "tla": null,
+        "crest": "https://crests.football-data.org/66.png"
+      },
+      "score": {
+        "winner": "DRAW",
+        "duration": "REGULAR",
+        "fullTime": {
+          "home": 2,
+          "away": 2
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      },
+      "referees": []
+    },
+    {
+      "area": {
+        "id": 0,
+        "name": "Italy",
+        "code": "ITA"
+      },
+      "competition": {
+        "id": 2019,
+        "name": "Serie A",
+        "code": "SA",
+        "type": "LEAGUE"
+      },
+      "id": 9200012,
+      "utcDate": "2025-03-16T17:00:00Z",
+      "status": "FINISHED",
+      "matchday": 28,
+      "stage": "REGULAR_SEASON",
+      "group": null,
+      "lastUpdated": "2025-04-01T08:00:00Z",
+      "homeTeam": {
+        "id": 113,
+        "name": "SSC Napoli",
+        "shortName": null,
+        "tla": null,
+        "crest": "https://crests.football-data.org/113.png"
+      },
+      "awayTeam": {
+        "id": 100,
+        "name": "AS Roma",
+        "shortName": null,
+        "tla": null,
+        "crest": "https://crests.football-data.org/100.png"
+      },
+      "score": {
+        "winner": "HOME_TEAM",
+        "duration": "REGULAR",
+        "fullTime": {
+          "home": 1,
+          "away": 0
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      },
+      "referees": []
+    },
+    {
+      "area": {
+        "id": 0,
+        "name": "France",
+        "code": "FRA"
+      },
+      "competition": {
+        "id": 2015,
+        "name": "Ligue 1",
+        "code": "FL1",
+        "type": "LEAGUE"
+      },
+      "id": 9200013,
+      "utcDate": "2025-03-16T19:45:00Z",
+      "status": "FINISHED",
+      "matchday": 28,
+      "stage": "REGULAR_SEASON",
+      "group": null,
+      "lastUpdated": "2025-04-01T08:00:00Z",
+      "homeTeam": {
+        "id": 524,
+        "name": "Paris Saint-Germain FC",
+        "shortName": null,
+        "tla": null,
+        "crest": "https://crests.football-data.org/524.png"
+      },
+      "awayTeam": {
+        "id": 516,
+        "name": "Olympique de Marseille",
+        "shortName": null,
+        "tla": null,
+        "crest": "https://crests.football-data.org/516.png"
+      },
+      "score": {
+        "winner": "HOME_TEAM",
+        "duration": "REGULAR",
+        "fullTime": {
+          "home": 3,
+          "away": 1
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      },
+      "referees": []
+    },
+    {
+      "area": {
+        "id": 0,
+        "name": "Portugal",
+        "code": "POR"
+      },
+      "competition": {
+        "id": 2017,
+        "name": "Primeira Liga",
+        "code": "PPL",
+        "type": "LEAGUE"
+      },
+      "id": 9200014,
+      "utcDate": "2025-03-16T20:30:00Z",
+      "status": "FINISHED",
+      "matchday": 28,
+      "stage": "REGULAR_SEASON",
+      "group": null,
+      "lastUpdated": "2025-04-01T08:00:00Z",
+      "homeTeam": {
+        "id": 1903,
+        "name": "Sport Lisboa e Benfica",
+        "shortName": null,
+        "tla": null,
+        "crest": "https://crests.football-data.org/1903.png"
+      },
+      "awayTeam": {
+        "id": 503,
+        "name": "FC Porto",
+        "shortName": null,
+        "tla": null,
+        "crest": "https://crests.football-data.org/503.png"
+      },
+      "score": {
+        "winner": "DRAW",
+        "duration": "REGULAR",
+        "fullTime": {
+          "home": 1,
+          "away": 1
+        },
+        "halfTime": {
+          "home": null,
+          "away": null
+        }
+      },
+      "referees": []
+    }
+  ]
+}

@@ -1,0 +1,403 @@
+{
+  "version": 1,
+  "dates": [
+    "2025-03-15",
+    "2025-03-16",
+    "2025-03-29"
+  ],
+  "candidates": {
+    "2025-03-15": [
+      {
+        "providerMatchId": 9200005,
+        "kickoffUtc": "2025-03-16T00:30:00Z",
+        "localDate": "2025-03-15",
+        "competitionId": "bra-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            2,
+            0
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q17479",
+          "providerName": "CR Flamengo",
+          "footballDataTeamId": 1783
+        },
+        "away": {
+          "teamId": "wd-Q80964",
+          "providerName": "SE Palmeiras",
+          "footballDataTeamId": 1769
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q155174",
+          "groundName": "Maracanã Stadium",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200001,
+        "kickoffUtc": "2025-03-15T15:00:00Z",
+        "localDate": "2025-03-15",
+        "competitionId": "eng-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            2,
+            1
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q9617",
+          "providerName": "Arsenal FC",
+          "footballDataTeamId": 57
+        },
+        "away": {
+          "teamId": "wd-Q9616",
+          "providerName": "Chelsea FC",
+          "footballDataTeamId": 61
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q163995",
+          "groundName": "Emirates Stadium",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200002,
+        "kickoffUtc": "2025-03-15T17:30:00Z",
+        "localDate": "2025-03-15",
+        "competitionId": "eng-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            1,
+            1
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q1130849",
+          "providerName": "Liverpool FC",
+          "footballDataTeamId": 64
+        },
+        "away": {
+          "teamId": "wd-Q50602",
+          "providerName": "Manchester City FC",
+          "footballDataTeamId": 65
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q45671",
+          "groundName": "Anfield",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200004,
+        "kickoffUtc": "2025-03-15T20:00:00Z",
+        "localDate": "2025-03-15",
+        "competitionId": "esp-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            3,
+            2
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q7156",
+          "providerName": "FC Barcelona",
+          "footballDataTeamId": 81
+        },
+        "away": {
+          "teamId": "wd-Q8682",
+          "providerName": "Real Madrid CF",
+          "footballDataTeamId": 86
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q275715",
+          "groundName": "Lluís Companys Olympic Stadium",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200003,
+        "kickoffUtc": "2025-03-15T19:45:00Z",
+        "localDate": "2025-03-15",
+        "competitionId": "ita-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            0,
+            1
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q1422",
+          "providerName": "Juventus FC",
+          "footballDataTeamId": 109
+        },
+        "away": {
+          "teamId": "wd-Q631",
+          "providerName": "FC Internazionale Milano",
+          "footballDataTeamId": 108
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q62149",
+          "groundName": "Juventus Stadium",
+          "groundSource": "home_ground_history"
+        }
+      }
+    ],
+    "2025-03-16": [
+      {
+        "providerMatchId": 9200011,
+        "kickoffUtc": "2025-03-16T14:00:00Z",
+        "localDate": "2025-03-16",
+        "competitionId": "eng-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            2,
+            2
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q18741",
+          "providerName": "Tottenham Hotspur FC",
+          "footballDataTeamId": 73
+        },
+        "away": {
+          "teamId": "wd-Q18656",
+          "providerName": "Manchester United FC",
+          "footballDataTeamId": 66
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q55074091",
+          "groundName": "Tottenham Hotspur Stadium",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200013,
+        "kickoffUtc": "2025-03-16T19:45:00Z",
+        "localDate": "2025-03-16",
+        "competitionId": "fra-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            3,
+            1
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q483020",
+          "providerName": "Paris Saint-Germain FC",
+          "footballDataTeamId": 524
+        },
+        "away": {
+          "teamId": "wd-Q132885",
+          "providerName": "Olympique de Marseille",
+          "footballDataTeamId": 516
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q193431",
+          "groundName": "Parc des Princes",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200012,
+        "kickoffUtc": "2025-03-16T17:00:00Z",
+        "localDate": "2025-03-16",
+        "competitionId": "ita-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            1,
+            0
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q2641",
+          "providerName": "SSC Napoli",
+          "footballDataTeamId": 113
+        },
+        "away": {
+          "teamId": "wd-Q2739",
+          "providerName": "AS Roma",
+          "footballDataTeamId": 100
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q82709",
+          "groundName": "Stadio Diego Armando Maradona",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200014,
+        "kickoffUtc": "2025-03-16T20:30:00Z",
+        "localDate": "2025-03-16",
+        "competitionId": "por-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            1,
+            1
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q131499",
+          "providerName": "Sport Lisboa e Benfica",
+          "footballDataTeamId": 1903
+        },
+        "away": {
+          "teamId": "wd-Q128446",
+          "providerName": "FC Porto",
+          "footballDataTeamId": 503
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q7875112",
+          "groundName": "Estádio da Luz",
+          "groundSource": "home_ground_history"
+        }
+      }
+    ],
+    "2025-03-29": [
+      {
+        "providerMatchId": 9200025,
+        "kickoffUtc": "2025-03-29T21:30:00Z",
+        "localDate": "2025-03-29",
+        "competitionId": "bra-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            1,
+            1
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q188277",
+          "providerName": "Cruzeiro EC",
+          "footballDataTeamId": 1771
+        },
+        "away": {
+          "teamId": "wd-Q270995",
+          "providerName": "CA Mineiro",
+          "footballDataTeamId": 1766
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q910370",
+          "groundName": "Mineirão",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200022,
+        "kickoffUtc": "2025-03-29T15:00:00Z",
+        "localDate": "2025-03-29",
+        "competitionId": "eng-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            0,
+            0
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q19453",
+          "providerName": "Brighton & Hove Albion FC",
+          "footballDataTeamId": 397
+        },
+        "away": {
+          "teamId": "wd-Q19571",
+          "providerName": "Brentford FC",
+          "footballDataTeamId": 402
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q619409",
+          "groundName": "Brighton Community Stadium",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200021,
+        "kickoffUtc": "2025-03-29T12:30:00Z",
+        "localDate": "2025-03-29",
+        "competitionId": "eng-2",
+        "status": "pending",
+        "score": null,
+        "home": {
+          "teamId": "wd-Q1128631",
+          "providerName": "Leeds United FC",
+          "footballDataTeamId": 341
+        },
+        "away": {
+          "teamId": "wd-Q19458",
+          "providerName": "Burnley FC",
+          "footballDataTeamId": 328
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q619505",
+          "groundName": "Elland Road",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200023,
+        "kickoffUtc": "2025-03-29T15:00:00Z",
+        "localDate": "2025-03-29",
+        "competitionId": "eng-2",
+        "status": "played",
+        "score": {
+          "rt": [
+            1,
+            0
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q2714",
+          "providerName": "Watford FC",
+          "footballDataTeamId": 346
+        },
+        "away": {
+          "teamId": null,
+          "providerName": "Northfield Town FC",
+          "footballDataTeamId": 99901
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q10626",
+          "groundName": "Vicarage Road",
+          "groundSource": "home_ground_history"
+        }
+      },
+      {
+        "providerMatchId": 9200024,
+        "kickoffUtc": "2025-03-29T17:30:00Z",
+        "localDate": "2025-03-29",
+        "competitionId": "ger-1",
+        "status": "played",
+        "score": {
+          "rt": [
+            4,
+            2
+          ]
+        },
+        "home": {
+          "teamId": "wd-Q15789",
+          "providerName": "FC Bayern München",
+          "footballDataTeamId": 5
+        },
+        "away": {
+          "teamId": "wd-Q41420",
+          "providerName": "Borussia Dortmund",
+          "footballDataTeamId": 4
+        },
+        "suggestedGround": {
+          "groundId": "wd-Q127429",
+          "groundName": "Allianz Arena",
+          "groundSource": "home_ground_history"
+        }
+      }
+    ]
+  }
+}

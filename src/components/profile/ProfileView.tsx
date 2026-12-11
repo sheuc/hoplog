@@ -10,14 +10,18 @@ type Props = {
   subtitle?: string;
   summary: ProfileSummary;
   mapMode: MapMode;
+  /** 1 on the public profile; 2 when the page has its own h1 (demo mode). */
+  headingLevel?: 1 | 2;
 };
 
 /** Stats, map, grounds and matches. Used by the public profile and demo mode. */
-export function ProfileView({ title, subtitle, summary, mapMode }: Props) {
+export function ProfileView({ title, subtitle, summary, mapMode, headingLevel = 1 }: Props) {
+  const Title = headingLevel === 1 ? 'h1' : 'h2';
+  const Section = headingLevel === 1 ? 'h2' : 'h3';
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <Title className="text-2xl font-bold">{title}</Title>
         {subtitle && <p className="text-sm text-stone-500">{subtitle}</p>}
       </header>
       <StatsSummary stats={summary.stats} />
@@ -33,7 +37,7 @@ export function ProfileView({ title, subtitle, summary, mapMode }: Props) {
       />
 
       <section aria-label="Grounds" className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">Grounds</h2>
+        <Section className="text-lg font-semibold">Grounds</Section>
         {summary.grounds.length === 0 ? (
           <p className="text-sm text-stone-500">No grounds yet.</p>
         ) : (
@@ -57,7 +61,7 @@ export function ProfileView({ title, subtitle, summary, mapMode }: Props) {
       </section>
 
       <section aria-label="Matches" className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">Matches</h2>
+        <Section className="text-lg font-semibold">Matches</Section>
         {summary.matches.length === 0 ? (
           <p className="text-sm text-stone-500">No matches yet.</p>
         ) : (

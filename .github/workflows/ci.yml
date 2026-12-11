@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # No repository secrets: everything below runs against throwaway values.
-    # The seed, demo:build and the mock provider join in later steps.
+    # Playwright starts the mock provider itself (playwright.config.ts).
     services:
       postgres:
         image: postgres:17
@@ -61,6 +61,9 @@ jobs:
 
       - name: Unit and database tests, with coverage limits
         run: pnpm test:coverage
+
+      - name: Demo candidates match the fixtures
+        run: pnpm demo:build && git diff --exit-code src/demo/candidates.json
 
       - name: Build
         run: pnpm build

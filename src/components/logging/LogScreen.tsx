@@ -20,11 +20,17 @@ type Props = {
   initialDate: string;
   /** Extra date buttons (demo mode). */
   presetDates?: readonly string[];
+  /** Where a saved match opens; null shows no link (demo mode has no match pages). */
+  matchHref?: (id: string) => string | null;
+  /** Called after a match is saved (demo mode refreshes its stats). */
+  onSaved?: () => void;
 };
+
+const defaultMatchHref = (id: string) => `/matches/${id}`;
 
 type View = { kind: 'list' } | { kind: 'confirm'; candidate: Candidate } | { kind: 'manual' };
 
-export function LogScreen({ store, initialDate, presetDates }: Props) {
+export function LogScreen({ store, initialDate, presetDates, matchHref = defaultMatchHref, onSaved }: Props) {
   const [date, setDate] = useState(initialDate);
   const [lookup, setLookup] = useState<LookupResult | null>(null);
   const [view, setView] = useState<View>({ kind: 'list' });
@@ -87,24 +93,37 @@ export function LogScreen({ store, initialDate, presetDates }: Props) {
       setNearDuplicate(null);
       if ('ok' in result) {
         const a = result.ok;
+        const href = matchHref(a.id);
         setMessage(
           <>
-            Saved {a.homeTeamName} v {a.awayTeamName}.{' '}
-            <Link className="underline" href={`/matches/${a.id}`}>
-              View it
-            </Link>
+            Saved {a.homeTeamName} v {a.awayTeamName}.
+            {href && (
+              <>
+                {' '}
+                <Link className="underline" href={href}>
+                  View it
+                </Link>
+              </>
+            )}
           </>,
         );
+        onSaved?.();
         if (input.sourceMatchId) setLogged((s) => new Set(s).add(input.sourceMatchId!));
         if (view.kind === 'confirm') setView({ kind: 'list' });
         setFormKey((k) => k + 1);
       } else if ('alreadyLogged' in result) {
+        const href = matchHref(result.alreadyLogged);
         setMessage(
           <>
-            You’ve already logged this match.{' '}
-            <Link className="underline" href={`/matches/${result.alreadyLogged}`}>
-              Open it
-            </Link>
+            You’ve already logged this match.
+            {href && (
+              <>
+                {' '}
+                <Link className="underline" href={href}>
+                  Open it
+                </Link>
+              </>
+            )}
           </>,
         );
       } else if ('nearDuplicate' in result) {

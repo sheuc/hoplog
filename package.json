@@ -26,7 +26,8 @@
     "seed:draft": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/draft-seed.ts",
     "catalog:build": "tsx --conditions=react-server scripts/build-catalog.ts",
     "db:seed:test": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/seed.ts --test",
-    "mock:football-data": "tsx scripts/mock-football-data.ts"
+    "mock:football-data": "tsx scripts/mock-football-data.ts",
+    "demo:build": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/build-demo.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",

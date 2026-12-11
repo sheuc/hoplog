@@ -35,6 +35,10 @@ export class CatalogIndex {
     return this.teams.find((t) => t.id === id);
   }
 
+  ground(id: string): CatalogJsonGround | undefined {
+    return this.grounds.find((g) => g.id === id);
+  }
+
   addTeam(team: CatalogJsonTeam): CatalogHit {
     this.teams.push(team);
     return teamHit(team);
