@@ -560,3 +560,21 @@ one `REVIEW.md` commit per task. **Nothing pushed, nothing merged.**
 - **Step 11 (deploy)** is out of scope: the Vercel project, environment variables,
   `AUTHOR_HANDLE`, and the manual checks in the design's Verification Plan.
 - **Review and merge** `overnight/build-steps` into `main` when you're happy with it.
+
+---
+
+## Follow-up (2026-12-11, after the overnight session): GitHub sign-in fix
+
+The first real GitHub sign-in failed with `unable_to_create_user`. Better Auth 1.7 also
+drops provider-profile fields marked `input: false`, so `githubId` from
+`mapProfileToUser` never reached the approved-list check, and every GitHub account was
+refused.
+
+- `src/server/auth.ts`: `githubId` is no longer `input: false`, and a new
+  `user.update.before` hook refuses any update that carries `githubId`. The ID is set
+  once, from GitHub, at account creation.
+- `tests/db/auth-hooks.test.ts`: one test runs Better Auth's real profile parsing; it
+  fails with the old setting and passes with the fix. Another checks that a later change
+  to the ID is refused.
+- Lint and typecheck are clean; all 293 unit and database tests pass. Real GitHub sign-in
+  was confirmed locally.

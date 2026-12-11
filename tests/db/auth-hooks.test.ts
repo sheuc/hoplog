@@ -35,7 +35,11 @@ async function hooks() {
   expect(getAuth()).toBe(auth); // created once
   const options = auth.options as unknown as {
     emailAndPassword: { enabled: boolean };
-    databaseHooks: { user: { create: { before: Hook } }; session: { create: { before: Hook } } };
+    databaseHooks: {
+      user: { create: { before: Hook }; update: { before: Hook } };
+      session: { create: { before: Hook } };
+    };
+    socialProviders: { github: { mapProfileToUser: (profile: Record<string, unknown>) => Record<string, unknown> } };
   };
   return options;
 }
@@ -57,5 +61,26 @@ describe('approved list', () => {
 
   it('keeps password sign-in off unless E2E_TEST_AUTH=1', async () => {
     expect((await hooks()).emailAndPassword.enabled).toBe(false);
+  });
+
+  it('passes the GitHub ID from the profile through Better Auth to the check', async () => {
+    // Better Auth drops provider fields marked `input: false`; this runs its
+    // real parsing, which the hook tests above skip.
+    const { parseAdditionalUserInputFromProviderProfile } = await import('better-auth/db');
+    const options = await hooks();
+    const mapped = options.socialProviders.github.mapProfileToUser({ id: 111, login: 'someone' });
+    const parsed = parseAdditionalUserInputFromProviderProfile(
+      options as unknown as Parameters<typeof parseAdditionalUserInputFromProviderProfile>[0],
+      mapped,
+      'create',
+    );
+    expect(parsed).toMatchObject({ githubId: '111' });
+    expect(await options.databaseHooks.user.create.before({ email: 'a@example.test', ...parsed }, null)).toBeUndefined();
+  });
+
+  it('refuses any later change to the GitHub ID', async () => {
+    const { databaseHooks } = await hooks();
+    expect(await databaseHooks.user.update.before({ githubId: '111' }, null)).toBe(false);
+    expect(await databaseHooks.user.update.before({ name: 'New name' }, null)).toBeUndefined();
   });
 });

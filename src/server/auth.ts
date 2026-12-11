@@ -33,7 +33,11 @@ function createAuth() {
     },
     user: {
       additionalFields: {
-        githubId: { type: 'string', required: false, input: false },
+        // Not `input: false`: Better Auth drops such fields from the provider
+        // profile too, so mapProfileToUser's value would never arrive and the
+        // approved-list check would refuse everyone. The update hook below
+        // stops anyone changing it after the account is created.
+        githubId: { type: 'string', required: false },
         handle: { type: 'string', required: false, input: false },
         profilePublic: { type: 'boolean', required: false, defaultValue: false, input: false },
         lastExportedAt: { type: 'date', required: false, input: false },
@@ -45,6 +49,12 @@ function createAuth() {
           // Returning false stops the account being created, so an unapproved
           // GitHub user never gets a row and can never sign in.
           before: async (newUser) => (mayHaveAccount(newUser, allowed, testAuth) ? undefined : false),
+        },
+        update: {
+          // The GitHub ID is set once, from GitHub, when the account is
+          // created. Any later update that carries it (such as a client
+          // calling update-user) is refused.
+          before: async (changes) => ('githubId' in changes ? false : undefined),
         },
       },
       session: {
