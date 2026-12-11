@@ -1,14 +1,16 @@
 'use server';
 
-// The five Server Actions. Arguments come from the browser, so each is
-// checked here; the user is always the session's.
+// The Server Actions. Arguments come from the browser, so each is checked
+// here; the user is always the session's.
 
 import 'server-only';
 import { eq } from 'drizzle-orm';
 import { getDb } from '@/db/client';
 import { user as users } from '@/db/schema';
+import { roundHome } from '@/lib/geo';
 import { handleProblem } from '@/lib/handle';
 import * as attendances from './attendances';
+import * as wishlist from './wishlist';
 import { clearProfileNow, profileChanged } from './profile-cache';
 import { requireUserForApi, UnauthenticatedError, type SessionUser } from './require-user';
 
@@ -83,6 +85,40 @@ export async function setDisplayName(name: string): Promise<ActionResult> {
     if (trimmed.length < 1 || trimmed.length > 60) return { error: 'A display name is 1 to 60 characters long.' };
     await getDb().update(users).set({ name: trimmed }).where(eq(users.id, user.id));
     profileChanged(user.id);
+    return { ok: true };
+  });
+}
+
+const isCoordinate = (value: unknown, limit: number): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit;
+
+/** Sets the private home location (rounded to about 1 km), or clears it with nulls. */
+export async function setHomeLocation(latitude: number | null, longitude: number | null): Promise<ActionResult> {
+  return asUser(async (user) => {
+    const clear = latitude === null && longitude === null;
+    if (!clear && !(isCoordinate(latitude, 90) && isCoordinate(longitude, 180))) {
+      return { error: 'Enter a latitude from -90 to 90 and a longitude from -180 to 180.' };
+    }
+    await getDb()
+      .update(users)
+      .set(clear ? { homeLatitude: null, homeLongitude: null } : { homeLatitude: roundHome(latitude!), homeLongitude: roundHome(longitude!) })
+      .where(eq(users.id, user.id));
+    return { ok: true };
+  });
+}
+
+export async function addToWishlist(groundId: string): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (typeof groundId !== 'string' || groundId.length > 100) return { error: 'Bad request.' };
+    if (!(await wishlist.addToWishlist(getDb(), user.id, groundId))) return { error: 'That ground doesn’t exist.' };
+    return { ok: true };
+  });
+}
+
+export async function removeFromWishlist(groundId: string): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (typeof groundId !== 'string') return { error: 'Bad request.' };
+    await wishlist.removeFromWishlist(getDb(), user.id, groundId);
     return { ok: true };
   });
 }

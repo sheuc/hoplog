@@ -20,7 +20,7 @@ type Props = {
 };
 
 const field = 'rounded-md border border-stone-300 bg-white px-3 py-2';
-const button = 'rounded-md bg-green-800 px-3 py-2 text-sm text-white disabled:opacity-60';
+const button = 'rounded-md bg-brand-700 px-3 py-2 text-sm text-white disabled:opacity-60';
 
 export function SettingsForm({ initial, actions }: Props) {
   const router = useRouter();
@@ -45,7 +45,7 @@ export function SettingsForm({ initial, actions }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <div role="status" aria-live="polite" className="min-h-6 text-sm text-green-900">
+      <div role="status" aria-live="polite" className="min-h-6 text-sm text-brand-800">
         {message}
       </div>
 

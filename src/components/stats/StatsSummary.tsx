@@ -11,9 +11,9 @@ export function StatsSummary({ stats }: { stats: Stats }) {
     <section aria-label="Stats" className="flex flex-col gap-1">
       <dl className="grid grid-cols-3 gap-2">
         {items.map((item) => (
-          <div key={item.label} className="rounded-md bg-white p-3 text-center shadow-sm">
-            <dt className="text-xs uppercase tracking-wide text-stone-500">{item.label}</dt>
-            <dd className="text-2xl font-bold">{item.value}</dd>
+          <div key={item.label} className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-stone-500">{item.label}</dt>
+            <dd className="text-3xl font-bold tracking-tight text-brand-900">{item.value}</dd>
           </div>
         ))}
       </dl>

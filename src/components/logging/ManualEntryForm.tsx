@@ -18,7 +18,9 @@ import {
   type Score,
 } from '@/lib/types';
 import type { AttendanceStore } from '@/stores/attendance-store';
+import { CheckInToggle, useCheckIn } from './CheckIn';
 import { EntityPicker } from './EntityPicker';
+import { RatingInput } from './RatingInput';
 
 /** What the form produces; the caller adds `source` (and confirmation). */
 export type ManualEntry = Omit<AttendanceInput, 'source' | 'sourceMatchId' | 'kickoffUtc' | 'confirmNearDuplicate'>;
@@ -35,6 +37,7 @@ export type ManualEntryInitial = {
   score?: Score | null;
   stageLabel?: string | null;
   notes?: string | null;
+  rating?: number | null;
 };
 
 type Props = {
@@ -45,6 +48,8 @@ type Props = {
   /** Problems from the server, shown next to their fields. */
   issues: Issue[];
   onSubmit: (entry: ManualEntry) => void;
+  /** Offer check-in (new matches only, not the edit form). */
+  allowCheckIn?: boolean;
 };
 
 type Pair = [string, string];
@@ -59,7 +64,7 @@ function startOfPrecision(date: string, precision: DatePrecision): string {
 
 const field = 'rounded-md border border-stone-300 bg-white px-3 py-2';
 
-export function ManualEntryForm({ store, initial, submitLabel, busy, issues, onSubmit }: Props) {
+export function ManualEntryForm({ store, initial, submitLabel, busy, issues, onSubmit, allowCheckIn = false }: Props) {
   const [localDate, setLocalDate] = useState(initial.localDate);
   const [precision, setPrecision] = useState<DatePrecision>(initial.datePrecision ?? 'day');
   const [home, setHome] = useState<CatalogHit | null>(initial.home ?? null);
@@ -73,6 +78,9 @@ export function ManualEntryForm({ store, initial, submitLabel, busy, issues, onS
   const [pen, setPen] = useState<Pair>(pairOf(initial.score?.pen));
   const [stageLabel, setStageLabel] = useState(initial.stageLabel ?? '');
   const [notes, setNotes] = useState(initial.notes ?? '');
+  const [rating, setRating] = useState<number | null>(initial.rating ?? null);
+  const [locating, setLocating] = useState(false);
+  const checkIn = useCheckIn(store, precision === 'day' ? localDate : '');
   const [competitions, setCompetitions] = useState<CatalogJsonCompetition[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -127,7 +135,7 @@ export function ManualEntryForm({ store, initial, submitLabel, busy, issues, onS
     return [Number(h), Number(a)];
   }
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLocalError(null);
     if (!home || !away || !ground) {
@@ -146,6 +154,17 @@ export function ManualEntryForm({ store, initial, submitLabel, busy, issues, onS
         return;
       }
     }
+    let checkedIn = false;
+    if (allowCheckIn) {
+      setLocating(checkIn.available && checkIn.enabled);
+      const check = await checkIn.verify(ground.id);
+      setLocating(false);
+      if ('error' in check) {
+        setLocalError(check.error);
+        return;
+      }
+      checkedIn = check.checkedIn;
+    }
     onSubmit({
       localDate: startOfPrecision(localDate, precision),
       datePrecision: precision,
@@ -158,6 +177,9 @@ export function ManualEntryForm({ store, initial, submitLabel, busy, issues, onS
       status,
       score,
       notes: notes.trim() || null,
+      rating,
+      // A checked-in match needs an exact date, so a change of precision clears it.
+      ...(checkedIn ? { checkedIn: true } : precision !== 'day' && { checkedIn: false }),
     });
   }
 
@@ -235,18 +257,20 @@ export function ManualEntryForm({ store, initial, submitLabel, busy, issues, onS
         <span className="text-sm font-medium text-stone-700">Stage (optional)</span>
         <input className={field} value={stageLabel} placeholder="e.g. Play-off final" onChange={(e) => setStageLabel(e.target.value)} />
       </label>
+      <RatingInput value={rating} onChange={setRating} />
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium text-stone-700">Private notes (never shown publicly)</span>
         <textarea className={field} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </label>
+      {allowCheckIn && <CheckInToggle checkIn={checkIn} />}
 
       {(localError || otherIssues.length > 0) && (
         <p role="alert" className="text-sm text-red-700">
           {localError ?? otherIssues.map((i) => i.message).join('. ')}
         </p>
       )}
-      <button type="submit" disabled={busy} className="rounded-md bg-green-800 px-4 py-3 font-medium text-white disabled:opacity-60">
-        {busy ? 'Saving…' : submitLabel}
+      <button type="submit" disabled={busy || locating} className="rounded-md bg-brand-700 px-4 py-3 font-medium text-white disabled:opacity-60">
+        {locating ? 'Checking location…' : busy ? 'Saving…' : submitLabel}
       </button>
     </form>
   );

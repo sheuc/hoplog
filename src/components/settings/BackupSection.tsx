@@ -9,7 +9,7 @@ import { downloadExport, importFile } from '@/stores/backup';
 
 type Props = { reminder: { text: string; overdue: boolean } };
 
-const button = 'rounded-md bg-green-800 px-3 py-2 text-sm text-white disabled:opacity-60';
+const button = 'rounded-md bg-brand-700 px-3 py-2 text-sm text-white disabled:opacity-60';
 
 export function BackupSection({ reminder }: Props) {
   const router = useRouter();

@@ -45,6 +45,10 @@ const attendanceInputBase = z.object({
   source: z.enum(ATTENDANCE_SOURCES),
   sourceMatchId: z.number().int().positive().nullish(),
   notes: z.string().max(2000).nullish(),
+  /** The user's 1–5 rating of the match. */
+  rating: z.number().int().min(1).max(5).nullish(),
+  /** The browser put the user near the ground when logging. Self-attested. */
+  checkedIn: z.boolean().optional(),
   confirmNearDuplicate: z.boolean().optional(),
 });
 
@@ -69,6 +73,9 @@ export function attendanceInputSchema(today: string) {
     }
     if (input.datePrecision === 'year' && (day !== '01' || month !== '01')) {
       ctx.addIssue({ code: 'custom', path: ['localDate'], message: 'An approximate year is stored as 1 January' });
+    }
+    if (input.checkedIn && input.datePrecision !== 'day') {
+      ctx.addIssue({ code: 'custom', path: ['checkedIn'], message: 'Only a match with an exact date can be checked in' });
     }
     if (input.source === 'lookup' && !input.sourceMatchId) {
       ctx.addIssue({ code: 'custom', path: ['sourceMatchId'], message: 'A looked-up match needs its provider ID' });
@@ -142,6 +149,8 @@ export type Attendance = {
   sourceMatchId: number | null;
   hidden: boolean;
   notes: string | null;
+  rating: number | null;
+  checkedIn: boolean;
   createdAt: string;
   updatedAt: string;
 };

@@ -12,7 +12,9 @@ const GroundMap = dynamic(() => import('./GroundMap'), {
   loading: () => <div className="h-80 w-full rounded-md bg-stone-100" />,
 });
 
-export function GroundMapLazy({ grounds, mode }: { grounds: readonly GroundPoint[]; mode: MapMode }) {
+type Props = { grounds: readonly GroundPoint[]; mode: MapMode; wishlist?: readonly GroundPoint[] };
+
+export function GroundMapLazy({ grounds, mode, wishlist }: Props) {
   const placeholder = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -32,6 +34,6 @@ export function GroundMapLazy({ grounds, mode }: { grounds: readonly GroundPoint
     return () => observer.disconnect();
   }, []);
 
-  if (grounds.length === 0) return null;
-  return visible ? <GroundMap grounds={grounds} mode={mode} /> : <div ref={placeholder} className="h-80 w-full rounded-md bg-stone-100" />;
+  if (grounds.length === 0 && !wishlist?.length) return null;
+  return visible ? <GroundMap grounds={grounds} mode={mode} wishlist={wishlist} /> : <div ref={placeholder} className="h-80 w-full rounded-md bg-stone-100" />;
 }

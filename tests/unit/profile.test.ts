@@ -8,8 +8,13 @@ function row(overrides: Partial<ProfileRow> & { notes?: string }): ProfileRow {
     id: `m${n}`,
     localDate: '2024-01-01',
     datePrecision: 'day',
+    homeTeamId: 'home',
+    awayTeamId: 'away',
     homeTeamName: 'Home',
     awayTeamName: 'Away',
+    competitionId: 'league',
+    rating: null,
+    checkedIn: false,
     status: 'played',
     score: { rt: [1, 0] },
     stageLabel: null,
@@ -60,10 +65,31 @@ describe('summarizeProfile', () => {
   });
 
   it('is empty for no rows', () => {
-    expect(summarizeProfile([], 'public')).toEqual({
-      stats: { matches: 0, grounds: 0, goals: 0, pending: 0, unknownScore: 0 },
-      matches: [],
-      grounds: [],
-    });
+    const s = summarizeProfile([], 'public');
+    expect(s.stats).toEqual({ matches: 0, grounds: 0, goals: 0, pending: 0, unknownScore: 0 });
+    expect(s.matches).toEqual([]);
+    expect(s.grounds).toEqual([]);
+    expect(s.checklists).toEqual([]);
+    expect(s.badges.filter((b) => b.earned)).toEqual([]);
+    expect(s.insights.teams).toEqual([]);
+  });
+
+  it('never computes distance in the public view, even with a home location', () => {
+    const home = { latitude: 51, longitude: 0.1 };
+    expect(summarizeProfile(rows, 'public', { home }).insights.distance).toBeNull();
+    expect(summarizeProfile(rows, 'private', { home }).insights.distance).not.toBeNull();
+  });
+
+  it('public: leaves hidden matches out of badges and checklists', () => {
+    const checklists = [
+      { competitionId: 'l', name: 'League', countryCode: 'GB-ENG', season: '2026–27', teamsWithoutGround: [], grounds: [{ groundId: 'g2', name: 'Ground Two', teams: ['A'] }] },
+    ];
+    expect(summarizeProfile(rows, 'public', { checklists }).checklists[0]!.visited).toBe(0);
+    expect(summarizeProfile(rows, 'private', { checklists }).checklists[0]!.visited).toBe(1);
+  });
+
+  it('carries rating and check-in onto matches', () => {
+    const s = summarizeProfile([row({ rating: 4, checkedIn: true })], 'public');
+    expect(s.matches[0]).toMatchObject({ rating: 4, checkedIn: true });
   });
 });

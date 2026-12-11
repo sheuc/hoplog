@@ -1,0 +1,64 @@
+// The stats page, a rating, the year in review and the grounds wishlist.
+// Desktop only: other specs log to the same test user at the same time, so
+// this checks what must be there rather than exact totals.
+
+import { expect, test, type Page } from '@playwright/test';
+import { signIn } from './sign-in-helper';
+
+test.skip(({ isMobile }) => isMobile, 'desktop only');
+
+// Newcastle v Sunderland: no other spec uses these teams.
+async function logMatch(page: Page): Promise<string> {
+  const home = await page.request.get('/api/teams/wd-Q18716/home-ground?date=2023-02-12');
+  const { groundId } = (await home.json()) as { groundId: string };
+  const response = await page.request.post('/api/attendances', {
+    data: {
+      localDate: '2023-02-12',
+      homeTeamId: 'wd-Q18716',
+      awayTeamId: 'wd-Q18739',
+      groundId,
+      groundSource: 'home_ground_history',
+      competitionId: 'eng-1',
+      status: 'played',
+      score: { rt: [3, 0] },
+      source: 'manual',
+      confirmNearDuplicate: true,
+    },
+  });
+  expect(response.status()).toBe(201);
+  return ((await response.json()) as { attendance: { id: string } }).attendance.id;
+}
+
+test('rate a match, then see it in stats, badges, league lists and the year in review', async ({ page }) => {
+  await signIn(page);
+  const id = await logMatch(page);
+
+  await page.goto(`/matches/${id}`);
+  await page.getByTitle('Very good').click(); // the fourth star
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved.');
+  await expect(page.getByRole('img', { name: 'Rated 4 of 5' })).toBeVisible();
+
+  await page.goto('/stats');
+  await expect(page.getByRole('region', { name: 'Badges' }).getByRole('listitem', { name: 'First match, earned' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Leagues' }).getByText('Premier League').first()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Teams seen' }).getByRole('rowheader', { name: 'Newcastle United' })).toBeVisible();
+
+  await page.getByRole('link', { name: '2023', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '2023 in review' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'New grounds' })).toBeVisible();
+});
+
+test('add a ground to the wishlist and remove it', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/grounds');
+  await page.getByLabel('Add a ground to your wishlist').fill('anfield');
+  await page.getByRole('list', { name: 'Add a ground to your wishlist results' }).getByRole('button', { name: /^Anfield/ }).click();
+  await expect(page.getByRole('status')).toHaveText('Added Anfield.');
+  const wishlist = page.getByRole('list', { name: 'Wishlist' });
+  await expect(wishlist.getByText('Anfield', { exact: true })).toBeVisible();
+
+  await wishlist.getByRole('listitem').filter({ hasText: 'Anfield' }).getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByRole('status')).toHaveText('Removed Anfield.');
+  await expect(wishlist.getByText('Anfield', { exact: true })).toHaveCount(0);
+});

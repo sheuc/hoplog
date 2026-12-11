@@ -264,3 +264,14 @@ Totals: 298 teams, 337 grounds, 891 ground names, 350 home-ground ranges.
 ## Home-ground ranges dropped (empty after trimming) (1)
 
 - [ ] Vancouver Whitecaps: Empire Field
+
+## League membership (competition-teams.csv)
+
+Generated on 2026-12-11 by `pnpm seed:draft:leagues` from the snapshot's participant lists. The league
+ground checklists on /stats use it. Sizes that don't match the real league need a hand fix:
+
+- [ ] mex-1: 32 teams listed; Liga MX has 18
+- [ ] arg-1: 25 teams listed; the Liga Profesional has 30
+- [ ] usa-1: 31 teams listed; MLS has 30 in 2026
+- [ ] bel-1: 18 teams listed; the Pro League has 16 in 2026–27
+- [ ] tur-1: 16 teams listed; the Süper Lig has 18

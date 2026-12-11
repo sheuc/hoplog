@@ -16,6 +16,8 @@ export const RESERVED_HANDLES: ReadonlySet<string> = new Set([
   'settings',
   'signin',
   'sources',
+  'stats',
+  'grounds',
   'u',
   'about',
   'help',

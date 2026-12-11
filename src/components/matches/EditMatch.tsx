@@ -88,7 +88,7 @@ export function EditMatch({ attendance: a, actions }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="status" aria-live="polite" className="min-h-6 text-sm text-green-900">
+      <div role="status" aria-live="polite" className="min-h-6 text-sm text-brand-800">
         {message}
       </div>
       <div className="flex flex-wrap gap-2">
@@ -135,6 +135,7 @@ export function EditMatch({ attendance: a, actions }: Props) {
             score: a.score,
             stageLabel: a.stageLabel,
             notes: a.notes,
+            rating: a.rating,
           }}
           submitLabel="Save changes"
           busy={busy}

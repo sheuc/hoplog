@@ -153,7 +153,7 @@ export function LogScreen({ store, initialDate, presetDates, matchHref = default
   return (
     <div className="flex flex-col gap-4">
       <DateBar date={date} onChange={changeDate} presets={presetDates} />
-      <div role="status" aria-live="polite" className="min-h-6 text-sm text-green-900">
+      <div role="status" aria-live="polite" className="min-h-6 text-sm text-brand-800">
         {message}
       </div>
 
@@ -219,7 +219,7 @@ export function LogScreen({ store, initialDate, presetDates, matchHref = default
           <div className="flex items-baseline justify-between">
             <h2 className="text-lg font-semibold">Enter a match by hand</h2>
             {lookup && 'candidates' in lookup && (
-              <button type="button" className="text-sm text-green-800 underline" onClick={() => setView({ kind: 'list' })}>
+              <button type="button" className="text-sm text-brand-700 underline" onClick={() => setView({ kind: 'list' })}>
                 Back to the list
               </button>
             )}
@@ -231,11 +231,12 @@ export function LogScreen({ store, initialDate, presetDates, matchHref = default
             submitLabel="Save match"
             busy={busy}
             issues={issues}
+            allowCheckIn
             onSubmit={(entry) => save({ ...entry, source: 'manual' })}
           />
         </section>
       ) : (
-        <button type="button" className="self-start text-sm text-green-800 underline" onClick={() => setView({ kind: 'manual' })}>
+        <button type="button" className="self-start text-sm text-brand-700 underline" onClick={() => setView({ kind: 'manual' })}>
           Add a match by hand
         </button>
       )}

@@ -145,14 +145,30 @@ shallow depth. This design goes deep in one place on each side:
         secrets.
     *   The README explains the data flow and links the decision records.
 
+### Added after version 1 was built (2026-12-11)
+
+13. **Insights, badges and league ground checklists** on a signed-in
+    `/stats` page, with a year in review at `/stats/<year>`. Badges, league
+    progress and teams seen also show on the public profile and in demo
+    mode. See [Insights, badges and checklists](#insights-badges-and-checklists)
+    and [0007](../decisions/0007-solo-features.md).
+14. **Ratings** (1–5) on each match, and an opt-in **check-in** that marks a
+    match logged within 1.5 km of the ground.
+15. **A grounds page** with a private **wishlist** of grounds to visit.
+
 ## Non-Goals
 
 *   **Open sign-up.** Version 1 has one sign-in provider (GitHub) and an
     approved list.
 *   **Cups, European competitions and international matches.** The data
     model allows them, but the lookup and catalog don't cover them yet.
-*   **Friends, a feed, badges, leaderboards.**
-*   **GPS check-in, push notifications, a native app.**
+*   **Friends, a feed, leaderboards.** (Badges were added on 2026-12-11; see
+    [0007](../decisions/0007-solo-features.md).)
+*   **Push notifications, a native app.** (A browser-location check-in was
+    added on 2026-12-11.)
+*   **Players seen, goalscorers and lineups.** The free provider tier doesn't
+    have them.
+*   **Match photos.** Storage would break the $0 budget.
 *   **Live scores, and any match data shown outside the logging flow.**
 *   **Scheduled jobs of any kind.**
 *   **A second fixtures API.**
@@ -458,6 +474,8 @@ All IDs are `text`.
 | `ground_source` | enum `home_ground_history, user` | no | `user` whenever the user picked or changed the ground. |
 | `hidden` | boolean | no, default false | |
 | `notes` | text | yes | Never shown publicly. |
+| `rating` | smallint | yes | The user's 1–5 rating. Shown publicly. |
+| `checked_in` | boolean | no, default false | The browser reported a position within 1.5 km of the ground when the match was logged. Self-attested. Only with `date_precision = 'day'`. |
 | `created_at`, `updated_at` | timestamptz | no | |
 
 **Constraints on `attendances`:**
@@ -469,7 +487,22 @@ All IDs are `text`.
     *   every score is 0 or more;
     *   each score pair is either fully set or fully null;
     *   scores may only be set when `status` is `played` or `abandoned`;
-    *   extra-time and shootout pairs need the regular-time pair.
+    *   extra-time and shootout pairs need the regular-time pair;
+    *   `rating` is null or 1 to 5;
+    *   `checked_in` needs an exact date.
+
+#### `competition_teams`, `wishlist_grounds` and the home location
+
+*   **`competition_teams`** (`competition_id`, `team_id`, `season`), primary
+    key on the pair: each catalog league's current clubs, from
+    `data/seed/competition-teams.csv`. Each seed replaces a league's list
+    wholesale. Only the ground checklists read it.
+*   **`wishlist_grounds`** (`user_id`, `ground_id`, `created_at`), primary
+    key on the pair, cascading from both: grounds the user wants to visit.
+    Private.
+*   **`user.home_latitude`, `user.home_longitude`:** private, both or
+    neither, rounded to 2 decimal places (about 1 km). Only the signed-in
+    stats page reads them, for distance travelled.
 
 **Where Drizzle stops:** unique, check and foreign-key rules are declared in
 `src/db/schema.ts`. The `btree_gist` extension and the two exclusion
@@ -652,6 +685,53 @@ Scores are only copied when the site status is `played`.
 *   the number of matches with a pending result;
 *   the number of matches with an unknown score.
 
+### Insights, badges and checklists
+
+All pure functions in `src/lib`, worked out when shown and never stored, so
+the stats page, the public profile and demo mode agree. They take the same
+rows as the stats; the public view has already dropped hidden ones.
+
+*   **Counting rules.** A match counts as for the stats (played, abandoned,
+    pending). A result needs a `played` match with a known score; it is the
+    score after extra time, and a shootout is a draw. Abandoned matches add
+    their goals but no result.
+*   **Insights** (`insights.ts`): countries, teams seen with won, drawn,
+    lost and goals, competitions, years with new grounds, home wins, draws
+    and away wins, 0–0s, average goals, biggest win (by margin, then
+    goals), most goals, best and average rating, check-ins, most visited
+    ground. With a home location, round-trip distance and the furthest
+    ground; the public view never gets a home location.
+*   **Badges** (`badges.ts`): ladders for matches (1–500), grounds (5–200),
+    countries (2–20) and goals (50–1000), and one-offs: 7+ goals, a 0–0,
+    extra time, a shootout, an abandoned match, two matches on one exact
+    date, 10 visits to one ground, 3 countries in a calendar year, a
+    check-in, and a complete league checklist. Each is dated by the match
+    that earned it, walking the log oldest first. Pages show earned badges,
+    the next step of each ladder, and the unearned one-offs.
+*   **League checklists** (`checklists.ts`): each catalog league's current
+    clubs' home grounds on today's date, one line per ground (shared grounds
+    once), ticked off by any counted match there, whoever played. The server
+    builds the lists from `competition_teams`; demo mode from
+    `catalog.json`, which carries each league's `teamIds` and `season`.
+*   **Year in review** (`year-review.ts`): one calendar year, with grounds
+    new that year, the busiest month, first and last match, and badges
+    first earned that year.
+*   **On this day:** exact-date matches on today's day and month in earlier
+    years, on `/matches` and `/stats`.
+
+### Check-in
+
+*   Off until the user ticks "Check in with my location" on the confirm
+    screen or the manual form; the choice is remembered on the device, so
+    the 3-tap path is unchanged.
+*   Offered only when the match date is today, give or take a day.
+*   On "Log", the browser asks for its position (15 s timeout) and compares
+    it with the ground's catalog coordinates, which work offline. Within
+    1.5 km, plus the reported accuracy up to 1 km, the match is saved with
+    `checkedIn: true`. Otherwise the user sees how far away they are and can
+    untick it.
+*   Only the yes/no is sent. The position is never sent or stored.
+
 ### Public profile
 
 *   **The cached loader.** `loadPublicProfile(handle)` in
@@ -681,9 +761,11 @@ Scores are only copied when the site status is `played`.
     *   stats;
     *   the ground list: copied name, city, country, number of visits and
         first visit;
-    *   the match list: date, copied team names, score, competition and
-        ground;
-    *   the map.
+    *   the match list: date, copied team names, score, competition,
+        ground, rating and check-in;
+    *   the map;
+    *   highlights (countries, teams seen, goals a match), earned badges,
+        progress on the leagues with at least one visit, and teams seen.
 
     It never shows notes, email, kickoff time or hidden matches.
 *   **Not found:** a private profile and an unknown handle return the same
@@ -789,8 +871,12 @@ form-action 'self' https://github.com
         `exportId`.
     *   An attendance refers to a team or ground as either
         `{ catalogId }` or `{ exportId }`. It includes the copied names,
-        scores, status, dates, source, `sourceMatchId`, `hidden` and `notes`.
-    *   Exporting sets `last_exported_at`.
+        scores, status, dates, source, `sourceMatchId`, `hidden`, `notes`,
+        `rating` and `checkedIn`.
+    *   `wishlist` lists the wishlist's grounds as ground references.
+    *   `rating`, `checkedIn` and `wishlist` were added on 2026-12-11 and are
+        optional, so older files still import; the version stays 1.
+    *   Exporting sets `last_exported_at`. The home location isn't exported.
 *   **Import (`POST /api/import`),** with a body of up to 4 MB (Vercel's limit
     is 4.5 MB), runs as one transaction:
     *   A `catalogId` is resolved by ID. If that ID is missing, it falls back

@@ -33,7 +33,9 @@ vi.mock('next/cache', () => ({
   updateTag: (tag: string) => state.tags.push(`update ${tag}`),
 }));
 
-const { deleteAttendance, setDisplayName, setHandle, setHidden, setProfilePublic } = await import('@/server/actions');
+const { addToWishlist, deleteAttendance, removeFromWishlist, setDisplayName, setHandle, setHidden, setHomeLocation, setProfilePublic } =
+  await import('@/server/actions');
+const { wishlistGroundIds } = await import('@/server/wishlist');
 const { createAttendance } = await import('@/server/attendances');
 
 let t: TestDb;
@@ -175,5 +177,47 @@ describe('setDisplayName', () => {
     expect(await setDisplayName('  Chester  ')).toEqual({ ok: true });
     expect((await userRow('u1')).name).toBe('Chester');
     expect(state.tags).toEqual(['revalidate profile:u1']);
+  });
+});
+
+describe('setHomeLocation', () => {
+  it('rounds to about 1 km, and clears with nulls', async () => {
+    expect(await setHomeLocation(51.507351, -0.127758)).toEqual({ ok: true });
+    expect(await userRow('u1')).toMatchObject({ homeLatitude: 51.51, homeLongitude: -0.13 });
+    expect(await setHomeLocation(null, null)).toEqual({ ok: true });
+    expect(await userRow('u1')).toMatchObject({ homeLatitude: null, homeLongitude: null });
+    expect(state.tags).toEqual([]); // private: the public profile doesn't change
+  });
+
+  it('refuses half a location, out-of-range values and non-numbers', async () => {
+    for (const [lat, lon] of [
+      [51, null],
+      [91, 0],
+      [0, 181],
+      [Number.NaN, 0],
+      ['51', '0'],
+    ] as [number, number][]) {
+      expect(await setHomeLocation(lat, lon)).toEqual({ error: expect.stringContaining('latitude') });
+    }
+  });
+
+  it('needs a session', async () => {
+    state.user = null;
+    expect(await setHomeLocation(1, 1)).toEqual({ error: expect.stringContaining('signed out') });
+  });
+});
+
+describe('wishlist actions', () => {
+  it('adds and removes for the session’s user only', async () => {
+    expect(await addToWishlist('cu-wembley')).toEqual({ ok: true });
+    expect(await addToWishlist('nowhere')).toEqual({ error: 'That ground doesn’t exist.' });
+    expect(await addToWishlist(42 as unknown as string)).toEqual({ error: 'Bad request.' });
+    expect(await wishlistGroundIds(t.db, 'u1')).toEqual(['cu-wembley']);
+    as('u2');
+    expect(await removeFromWishlist('cu-wembley')).toEqual({ ok: true });
+    expect(await wishlistGroundIds(t.db, 'u1')).toEqual(['cu-wembley']);
+    as('u1');
+    expect(await removeFromWishlist('cu-wembley')).toEqual({ ok: true });
+    expect(await wishlistGroundIds(t.db, 'u1')).toEqual([]);
   });
 });

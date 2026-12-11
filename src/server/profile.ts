@@ -5,9 +5,10 @@ import 'server-only';
 import { eq } from 'drizzle-orm';
 import { cacheLife, cacheTag } from 'next/cache';
 import { getDb, type Queryable } from '@/db/client';
-import { attendances, competitions, grounds, user } from '@/db/schema';
+import { user } from '@/db/schema';
 import { summarizeProfile, type PublicProfile } from '@/lib/profile';
-import { toAttendance } from './attendances';
+import { todayUtc } from '@/lib/timezone';
+import { loadChecklistDefs, loadProfileRows } from './insights';
 import { handleTag, profileTag } from './profile-cache';
 
 /**
@@ -26,21 +27,9 @@ export async function buildPublicProfile(
   if (!owner) return null;
   if (!owner.profilePublic || !owner.handle) return { userId: owner.id, profile: null };
 
-  const rows = await db
-    .select({
-      attendance: attendances,
-      competitionName: competitions.name,
-      ground: { city: grounds.city, countryCode: grounds.countryCode, latitude: grounds.latitude, longitude: grounds.longitude },
-    })
-    .from(attendances)
-    .innerJoin(grounds, eq(attendances.groundId, grounds.id))
-    .leftJoin(competitions, eq(attendances.competitionId, competitions.id))
-    .where(eq(attendances.userId, owner.id));
-
-  const summary = summarizeProfile(
-    rows.map((r) => ({ ...toAttendance(r.attendance), competitionName: r.competitionName, ground: r.ground })),
-    'public',
-  );
+  const [rows, checklists] = await Promise.all([loadProfileRows(db, owner.id), loadChecklistDefs(db, todayUtc())]);
+  // No home location: the public view never shows distances.
+  const summary = summarizeProfile(rows, 'public', { checklists });
   return { userId: owner.id, profile: { handle: owner.handle, displayName: owner.name, ...summary } };
 }
 

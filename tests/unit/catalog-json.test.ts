@@ -31,4 +31,11 @@ describe('buildCatalogJson', () => {
     const json = buildCatalogJson(catalog, '2026-12-11');
     expect(json.teams.find((t) => t.id === 'cu-tottenham')?.footballDataTeamId).toBe(73);
   });
+
+  it('lists each league’s clubs and season, for the demo’s ground checklists', () => {
+    const json = buildCatalogJson(catalog, '2026-12-11');
+    const serieA = json.competitions.find((c) => c.id === 'ita-1');
+    expect(serieA).toMatchObject({ season: '2026–27', teamIds: ['cu-inter', 'cu-milan'] });
+    expect(json.competitions.find((c) => c.id === 'bra-1')).toMatchObject({ season: null, teamIds: [] });
+  });
 });

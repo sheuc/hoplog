@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { EditMatch } from '@/components/matches/EditMatch';
+import { MatchMarks } from '@/components/matches/MatchMarks';
+import { Page } from '@/components/shell/Page';
 import { getDb } from '@/db/client';
 import { formatMatchDate, formatResult } from '@/lib/format';
 import { deleteAttendance, setHidden } from '@/server/actions';
@@ -11,16 +13,23 @@ import { requireUserForPage } from '@/server/require-user';
 
 export const metadata: Metadata = { title: 'Match' };
 
+const back = (
+  <Link href="/matches" className="text-sm text-brand-700 hover:underline">
+    ← All matches
+  </Link>
+);
+
 export default function MatchPage({ params }: PageProps<'/matches/[id]'>) {
   return (
-    <>
-      <Link href="/matches" className="text-sm text-green-800 underline">
-        ← All matches
-      </Link>
-      <Suspense fallback={<p className="text-sm text-stone-500">Loading…</p>}>
-        <Match params={params} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <Page title="Match" back={back} width="narrow">
+          <p className="text-sm text-stone-500">Loading…</p>
+        </Page>
+      }
+    >
+      <Match params={params} />
+    </Suspense>
   );
 }
 
@@ -31,18 +40,16 @@ async function Match({ params }: { params: PageProps<'/matches/[id]'>['params'] 
   if (!attendance) notFound();
   const a = attendance;
   return (
-    <>
-      <header className="flex flex-col gap-1">
+    <Page title={`${a.homeTeamName} v ${a.awayTeamName}`} back={back} width="narrow">
+      <section aria-label="Summary" className="flex flex-col gap-1 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
         <p className="text-sm text-stone-500">{formatMatchDate(a.localDate, a.datePrecision)}</p>
-        <h1 className="text-2xl font-bold">
-          {a.homeTeamName} v {a.awayTeamName}
-        </h1>
-        <p>
+        <p className="text-lg">
           {formatResult(a.status, a.score)} · {a.groundName}
           {a.hidden && <span className="ml-2 rounded bg-stone-200 px-1 text-sm">hidden from your profile</span>}
         </p>
-      </header>
+        <MatchMarks rating={a.rating} checkedIn={a.checkedIn} />
+      </section>
       <EditMatch attendance={a} actions={{ setHidden, deleteAttendance }} />
-    </>
+    </Page>
   );
 }

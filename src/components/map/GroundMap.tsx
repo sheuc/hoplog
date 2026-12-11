@@ -14,6 +14,7 @@ export type GroundPoint = { id: string; name: string; latitude: number; longitud
 
 export const TILES_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const FALLBACK_AFTER_MS = 8_000;
+const NO_POINTS: readonly GroundPoint[] = [];
 
 type Shown = 'loading' | 'tiles' | 'outline' | 'unavailable';
 
@@ -44,7 +45,29 @@ function toGeoJson(grounds: readonly GroundPoint[]): GroundFeatures {
   };
 }
 
-function addGrounds(map: MapLibre, grounds: readonly GroundPoint[]) {
+/** Wishlist grounds: amber, never clustered with visited ones. */
+function addWishlist(map: MapLibre, wishlist: readonly GroundPoint[]) {
+  if (wishlist.length === 0) return;
+  if (map.getSource('wishlist')) {
+    (map.getSource('wishlist') as GeoJSONSource).setData(toGeoJson(wishlist));
+    return;
+  }
+  map.addSource('wishlist', { type: 'geojson', data: toGeoJson(wishlist) });
+  map.addLayer({
+    id: 'wishlist',
+    type: 'circle',
+    source: 'wishlist',
+    paint: {
+      'circle-color': '#f59e0b',
+      'circle-radius': 6,
+      'circle-stroke-color': '#ffffff',
+      'circle-stroke-width': 2,
+    },
+  });
+}
+
+function addGrounds(map: MapLibre, grounds: readonly GroundPoint[], wishlist: readonly GroundPoint[] = []) {
+  addWishlist(map, wishlist);
   if (map.getSource('grounds')) {
     (map.getSource('grounds') as GeoJSONSource).setData(toGeoJson(grounds));
     return;
@@ -56,7 +79,7 @@ function addGrounds(map: MapLibre, grounds: readonly GroundPoint[]) {
     source: 'grounds',
     filter: ['has', 'point_count'],
     paint: {
-      'circle-color': '#166534',
+      'circle-color': '#2137ae',
       'circle-opacity': 0.85,
       'circle-radius': ['step', ['get', 'point_count'], 12, 10, 16, 50, 22],
       'circle-stroke-color': '#ffffff',
@@ -80,7 +103,7 @@ function addGrounds(map: MapLibre, grounds: readonly GroundPoint[]) {
     source: 'grounds',
     filter: ['!', ['has', 'point_count']],
     paint: {
-      'circle-color': '#15803d',
+      'circle-color': '#2846d6',
       'circle-radius': 7,
       'circle-stroke-color': '#ffffff',
       'circle-stroke-width': 2,
@@ -88,7 +111,14 @@ function addGrounds(map: MapLibre, grounds: readonly GroundPoint[]) {
   });
 }
 
-export default function GroundMap({ grounds, mode }: { grounds: readonly GroundPoint[]; mode: MapMode }) {
+type MapProps = {
+  grounds: readonly GroundPoint[];
+  mode: MapMode;
+  /** Grounds still to visit (the signed-in grounds page). */
+  wishlist?: readonly GroundPoint[];
+};
+
+export default function GroundMap({ grounds, mode, wishlist = NO_POINTS }: MapProps) {
   const container = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState<Shown>('loading');
 
@@ -100,13 +130,14 @@ export default function GroundMap({ grounds, mode }: { grounds: readonly GroundP
     let usingOutline = mode === 'outline';
 
     const fitGrounds = () => {
-      if (!map || grounds.length === 0) return;
-      if (grounds.length === 1) {
-        map.jumpTo({ center: [grounds[0]!.longitude, grounds[0]!.latitude], zoom: 10 });
+      const all = [...grounds, ...wishlist];
+      if (!map || all.length === 0) return;
+      if (all.length === 1) {
+        map.jumpTo({ center: [all[0]!.longitude, all[0]!.latitude], zoom: 10 });
         return;
       }
       const bounds = new LngLatBounds();
-      for (const g of grounds) bounds.extend([g.longitude, g.latitude]);
+      for (const g of all) bounds.extend([g.longitude, g.latitude]);
       map.fitBounds(bounds, { padding: 40, maxZoom: 10, duration: 0 });
     };
 
@@ -116,7 +147,7 @@ export default function GroundMap({ grounds, mode }: { grounds: readonly GroundP
       const style = await outlineStyle();
       if (cancelled) return;
       map.once('style.load', () => {
-        addGrounds(map!, grounds);
+        addGrounds(map!, grounds, wishlist);
         setShown('outline');
       });
       map.setStyle(style);
@@ -141,7 +172,7 @@ export default function GroundMap({ grounds, mode }: { grounds: readonly GroundP
       map.once('load', () => {
         loaded = true;
         clearTimeout(timer);
-        addGrounds(map!, grounds);
+        addGrounds(map!, grounds, wishlist);
         fitGrounds();
         setShown(usingOutline ? 'outline' : 'tiles');
       });
@@ -152,6 +183,14 @@ export default function GroundMap({ grounds, mode }: { grounds: readonly GroundP
         new Popup({ closeButton: false })
           .setLngLat(feature.geometry.coordinates as [number, number])
           .setText(`${name} · ${visits} ${visits === 1 ? 'visit' : 'visits'}`)
+          .addTo(map!);
+      });
+      map.on('click', 'wishlist', (event) => {
+        const feature = event.features?.[0];
+        if (!feature || feature.geometry.type !== 'Point') return;
+        new Popup({ closeButton: false })
+          .setLngLat(feature.geometry.coordinates as [number, number])
+          .setText(`${(feature.properties as { name: string }).name} · on your wishlist`)
           .addTo(map!);
       });
       map.on('click', 'clusters', async (event) => {
@@ -167,7 +206,7 @@ export default function GroundMap({ grounds, mode }: { grounds: readonly GroundP
       cancelled = true;
       map?.remove();
     };
-  }, [grounds, mode]);
+  }, [grounds, wishlist, mode]);
 
   if (shown === 'unavailable') {
     return <p className="rounded-md bg-stone-100 p-4 text-sm text-stone-600">Map unavailable on this device.</p>;

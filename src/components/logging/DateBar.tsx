@@ -31,7 +31,7 @@ export function DateBar({ date, onChange, presets }: Props) {
         <button
           key={preset}
           type="button"
-          className={`${button} ${preset === date ? 'border-green-800 text-green-900' : ''}`}
+          className={`${button} ${preset === date ? 'border-brand-700 text-brand-800' : ''}`}
           onClick={() => onChange(preset)}
         >
           {preset}
