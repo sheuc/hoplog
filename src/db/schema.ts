@@ -12,6 +12,7 @@
 
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -58,6 +59,9 @@ export const user = pgTable(
     /** Private, rounded to 2 decimal places (about 1 km). Only for distance stats. */
     homeLatitude: doublePrecision(),
     homeLongitude: doublePrecision(),
+    /** Chosen by the user in settings; never worked out from their log. */
+    homeTeamId: text().references((): AnyPgColumn => teams.id, { onDelete: 'set null' }),
+    homeCity: text(),
   },
   (t) => [
     check('user_handle_format', sql`${t.handle} IS NULL OR ${t.handle} ~ '^[a-z0-9-]{3,30}$'`),
@@ -68,6 +72,7 @@ export const user = pgTable(
         AND coalesce(${t.homeLatitude} BETWEEN -90 AND 90, true)
         AND coalesce(${t.homeLongitude} BETWEEN -180 AND 180, true)`,
     ),
+    check('user_home_city', sql`${t.homeCity} IS NULL OR char_length(${t.homeCity}) BETWEEN 1 AND 60`),
   ],
 );
 

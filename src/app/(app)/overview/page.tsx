@@ -9,11 +9,11 @@ import { ChecklistList, MatchLine } from '@/components/stats/Insights';
 import { MAP_MODE } from '@/config/app';
 import { getDb } from '@/db/client';
 import { visibleBadges, type Badge } from '@/lib/badges';
-import { countryName } from '@/lib/format';
 import { onThisDay } from '@/lib/insights';
 import { summarizeProfile } from '@/lib/profile';
 import { todayUtc } from '@/lib/timezone';
 import { loadChecklistDefs, loadProfileRows } from '@/server/insights';
+import { loadHomeClub } from '@/server/home-club';
 import { requireUserForPage } from '@/server/require-user';
 import { listWishlist } from '@/server/wishlist';
 
@@ -43,9 +43,10 @@ function nextBadge(badges: readonly Badge[]): Badge | null {
   return best;
 }
 
-function Chip({ children, tone = 'plain' }: { children: ReactNode; tone?: 'plain' | 'strong' }) {
+function Chip({ children, label, tone = 'plain' }: { children: ReactNode; label?: string; tone?: 'plain' | 'strong' }) {
   return (
     <span
+      title={label}
       className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium ${
         tone === 'strong' ? 'bg-brand-800 text-white' : 'bg-white/80 text-brand-800 ring-1 ring-brand-100'
       }`}
@@ -59,10 +60,11 @@ async function Overview() {
   const user = await requireUserForPage();
   const db = getDb();
   const today = todayUtc();
-  const [rows, checklists, wishlist] = await Promise.all([
+  const [rows, checklists, wishlist, home] = await Promise.all([
     loadProfileRows(db, user.id),
     loadChecklistDefs(db, today),
     listWishlist(db, user.id, today),
+    loadHomeClub(db, user.id),
   ]);
   const summary = summarizeProfile(rows, 'private', { checklists });
   const { stats, insights } = summary;
@@ -74,8 +76,6 @@ async function Overview() {
   const anniversaries = onThisDay(rows, today);
   const visited = new Set(summary.grounds.map((g) => g.id));
   const toVisit = wishlist.filter((w) => !visited.has(w.groundId));
-  const topTeam = insights.teams[0];
-  const topCountry = insights.countries[0];
 
   return (
     <div className="flex flex-col gap-6">
@@ -102,8 +102,17 @@ async function Overview() {
             )}
           </p>
           <div className="flex flex-wrap gap-2">
-            {topTeam && <Chip>⚽ {topTeam.name}</Chip>}
-            {topCountry && <Chip>📍 {countryName(topCountry.countryCode)}</Chip>}
+            {/* Set by the user in settings, never guessed from the log. */}
+            {home.team && <Chip label="Home club">⚽ {home.team.name}</Chip>}
+            {home.city && <Chip label="Home city">📍 {home.city}</Chip>}
+            {!home.team && !home.city && (
+              <Link
+                href="/settings"
+                className="inline-flex items-center rounded-full border border-dashed border-brand-300 px-3 py-1 text-sm font-medium text-brand-700 hover:bg-brand-50"
+              >
+                + Set your home club and city
+              </Link>
+            )}
             <Chip tone="strong">🏅 {plural(earned, 'badge', 'badges')}</Chip>
           </div>
         </div>

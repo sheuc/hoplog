@@ -491,7 +491,7 @@ All IDs are `text`.
     *   `rating` is null or 1 to 5;
     *   `checked_in` needs an exact date.
 
-#### `competition_teams`, `wishlist_grounds` and the home location
+#### `competition_teams`, `wishlist_grounds` and the user's home
 
 *   **`competition_teams`** (`competition_id`, `team_id`, `season`), primary
     key on the pair: each catalog league's current clubs, from
@@ -503,6 +503,10 @@ All IDs are `text`.
 *   **`user.home_latitude`, `user.home_longitude`:** private, both or
     neither, rounded to 2 decimal places (about 1 km). Only the signed-in
     stats page reads them, for distance travelled.
+*   **`user.home_team_id`, `user.home_city`:** private, each optional, set
+    by the user in settings and never worked out from the log. The team is
+    a catalog team or one of the user's own (set to null if it is deleted);
+    the city is 1 to 60 characters. Only the overview page shows them.
 
 **Where Drizzle stops:** unique, check and foreign-key rules are declared in
 `src/db/schema.ts`. The `btree_gist` extension and the two exclusion
@@ -876,7 +880,8 @@ form-action 'self' https://github.com
     *   `wishlist` lists the wishlist's grounds as ground references.
     *   `rating`, `checkedIn` and `wishlist` were added on 2026-12-11 and are
         optional, so older files still import; the version stays 1.
-    *   Exporting sets `last_exported_at`. The home location isn't exported.
+    *   Exporting sets `last_exported_at`. The home location, home club and
+        home city aren't exported.
 *   **Import (`POST /api/import`),** with a body of up to 4 MB (Vercel's limit
     is 4.5 MB), runs as one transaction:
     *   A `catalogId` is resolved by ID. If that ID is missing, it falls back

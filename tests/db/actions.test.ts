@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import type { Database } from '@/db/client';
-import { user } from '@/db/schema';
+import { teams, user } from '@/db/schema';
 import type { SessionUser } from '@/server/require-user';
 import { createTestDb, type TestDb } from '../helpers/db';
 
@@ -33,8 +33,18 @@ vi.mock('next/cache', () => ({
   updateTag: (tag: string) => state.tags.push(`update ${tag}`),
 }));
 
-const { addToWishlist, deleteAttendance, removeFromWishlist, setDisplayName, setHandle, setHidden, setHomeLocation, setProfilePublic } =
-  await import('@/server/actions');
+const {
+  addToWishlist,
+  deleteAttendance,
+  removeFromWishlist,
+  setDisplayName,
+  setHandle,
+  setHidden,
+  setHomeClub,
+  setHomeLocation,
+  setProfilePublic,
+} = await import('@/server/actions');
+const { loadHomeClub } = await import('@/server/home-club');
 const { wishlistGroundIds } = await import('@/server/wishlist');
 const { createAttendance } = await import('@/server/attendances');
 
@@ -204,6 +214,41 @@ describe('setHomeLocation', () => {
   it('needs a session', async () => {
     state.user = null;
     expect(await setHomeLocation(1, 1)).toEqual({ error: expect.stringContaining('signed out') });
+  });
+});
+
+describe('setHomeClub', () => {
+  it('saves the chosen team and a tidied city, and clears them', async () => {
+    expect(await loadHomeClub(t.db, 'u1')).toEqual({ team: null, city: null });
+    expect(await setHomeClub('cu-tottenham', '  North   London ')).toEqual({ ok: true });
+    expect(await loadHomeClub(t.db, 'u1')).toEqual({
+      team: { id: 'cu-tottenham', name: 'Tottenham Hotspur', countryCode: 'GB-ENG' },
+      city: 'North London',
+    });
+    expect(state.tags).toEqual([]); // not on the public profile
+    expect(await setHomeClub(null, '   ')).toEqual({ ok: true });
+    expect(await loadHomeClub(t.db, 'u1')).toEqual({ team: null, city: null });
+  });
+
+  it('refuses unknown teams and another user’s own team', async () => {
+    await t.db.insert(teams).values({ id: 'u2-own', name: 'Two FC', countryCode: 'GB-ENG', kind: 'club', createdByUserId: 'u2' });
+    expect(await setHomeClub('nowhere', '')).toEqual({ error: 'That team doesn’t exist.' });
+    expect(await setHomeClub('u2-own', '')).toEqual({ error: 'That team doesn’t exist.' });
+    as('u2');
+    expect(await setHomeClub('u2-own', '')).toEqual({ ok: true });
+  });
+
+  it('refuses a city that is too long or has control characters, and bad arguments', async () => {
+    expect(await setHomeClub(null, 'x'.repeat(61))).toEqual({ error: expect.stringContaining('60 characters') });
+    expect(await setHomeClub(null, 'Leeds\u0000')).toEqual({ error: expect.stringContaining('60 characters') });
+    expect(await setHomeClub(42 as unknown as string, '')).toEqual({ error: 'Bad request.' });
+    expect(await setHomeClub(null, null as unknown as string)).toEqual({ error: 'Bad request.' });
+    expect(await setHomeClub(null, 'x'.repeat(60))).toEqual({ ok: true });
+  });
+
+  it('needs a session', async () => {
+    state.user = null;
+    expect(await setHomeClub(null, '')).toEqual({ error: expect.stringContaining('signed out') });
   });
 });
 

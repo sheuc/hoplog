@@ -62,3 +62,31 @@ test('add a ground to the wishlist and remove it', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Removed Anfield.');
   await expect(wishlist.getByText('Anfield', { exact: true })).toHaveCount(0);
 });
+
+test('the overview shows the home club and city the user sets, not ones guessed from the log', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/settings');
+  const form = page.getByRole('region', { name: 'Home club and city' });
+  // Clear whatever an earlier run left.
+  const change = form.getByRole('button', { name: 'Change home club' });
+  if (await change.isVisible()) await change.click();
+  await form.getByLabel('Home city').fill('');
+  await form.getByRole('button', { name: 'Save home club and city' }).click();
+  await expect(form.getByText('Home club and city saved.')).toBeVisible();
+
+  await page.goto('/overview');
+  const profile = page.getByRole('region', { name: 'Profile' });
+  await expect(profile.getByRole('link', { name: '+ Set your home club and city' })).toBeVisible();
+  await expect(profile.getByTitle('Home club')).toHaveCount(0);
+
+  await page.goto('/settings');
+  await form.getByLabel('Home club').fill('newcastle');
+  await form.getByRole('list', { name: 'Home club results' }).getByRole('button', { name: /^Newcastle United/ }).click();
+  await form.getByLabel('Home city').fill('Newcastle upon Tyne');
+  await form.getByRole('button', { name: 'Save home club and city' }).click();
+  await expect(form.getByText('Home club and city saved.')).toBeVisible();
+
+  await page.goto('/overview');
+  await expect(profile.getByTitle('Home club')).toHaveText('⚽ Newcastle United');
+  await expect(profile.getByTitle('Home city')).toHaveText('📍 Newcastle upon Tyne');
+});

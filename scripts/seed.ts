@@ -50,6 +50,8 @@ async function seedTestUser(db: Database) {
         profilePublic: false,
         homeLatitude: null,
         homeLongitude: null,
+        homeTeamId: null,
+        homeCity: null,
       },
     });
   // Start every end-to-end run from an empty log.

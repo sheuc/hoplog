@@ -53,6 +53,11 @@ Still out:
 *   **The public profile carries more,** but only from rows it already
     shows: hidden matches stay out of the badges, checklists and team
     records. The home location never leaves the signed-in stats page.
+*   **The home club and home city are chosen, not guessed.** The overview
+    first showed the most-seen team and country, which read as the user's
+    own club and home. Now the user sets both in settings; with neither
+    set, the overview links there instead. They aren't on the public
+    profile.
 *   **The export file gains optional fields** (`rating`, `checkedIn`,
     `wishlist`), so files from before this change still import. The format
     version stays 1.
