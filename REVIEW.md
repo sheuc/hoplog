@@ -65,3 +65,34 @@ Commit `6b8b303`.
   No raw provider responses are committed.
 - **One wrong item to fix:** "Real Madrid (wd-Q2469894)" in the Liga MX list is a
   defunct Mexican club, not the Spanish one. Delete it during curation.
+
+## Task 2: Step 3, time zones, provider mapping, stats and `catalog.json`: DONE
+
+Commit: see `git log` ("Step 3: …").
+
+**Files:** `src/lib/{timezone,football-data,stats,types,catalog-json}.ts`,
+`scripts/build-catalog.ts`, `scripts/catalog/catalog-json.ts`,
+`tests/golden/edge-cases.json`, 4 new unit test files, `package.json` (`build` now runs
+`catalog:build` first), CI (coverage limits), and the design doc's build-order row.
+
+- **Provider mapping:** every row of the status table and the score table has a test.
+  - It includes the real Liverpool v PSG shootout response from Step 0.
+  - Inconsistent scores (parts larger than the total) become "score unknown", not
+    negative numbers.
+- **Golden set:** 32 attendances covering every case listed in release criterion 2.
+  - Expected totals were worked out by hand first: private 28 matches, 16 grounds,
+    64 goals, 3 pending, 3 unknown; public 24, 14, 55, 2, 3.
+  - The code matched both on the first run.
+- **`catalog.json`:** built from `data/seed` before every `next build`. It's 149 KB
+  raw and 35 KB gzipped; the build fails above 300 KB gzipped.
+
+**Results:**
+- `lint`, `typecheck` and `build` pass, and the end-to-end smoke test passes (2 of 2).
+- 143 of 143 unit and database tests pass.
+- Line coverage is 100% on `src/lib` and `src/server`, so `stats.ts` meets its 100% limit.
+
+**Assumptions:**
+- `SUSPENDED` maps to `pending`, as the design says.
+- A missing `score.duration` is treated as `REGULAR`.
+- The `catalog.json` "current" home ground and ground name are the ones in force
+  on the build date (UTC).
