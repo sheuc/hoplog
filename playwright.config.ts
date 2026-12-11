@@ -34,6 +34,13 @@ export default defineConfig({
   // The mock football-data.org server and globalSetup are added in step 6.
   webServer: {
     command: 'pnpm start',
+    // Test sign-in is switched on for `next start` only, never at build time.
+    env: {
+      E2E_TEST_AUTH: '1',
+      // A throwaway secret for local runs; CI sets its own.
+      BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET || 'local-e2e-secret-not-used-anywhere-else-0000',
+      BETTER_AUTH_URL: `http://localhost:${PORT}`,
+    },
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

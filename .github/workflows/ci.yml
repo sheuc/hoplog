@@ -56,6 +56,9 @@ jobs:
       - name: Apply migrations to an empty database
         run: pnpm db:migrate
 
+      - name: Seed the catalog and the end-to-end test user
+        run: pnpm db:seed:test
+
       - name: Unit and database tests, with coverage limits
         run: pnpm test:coverage
 

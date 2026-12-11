@@ -24,7 +24,8 @@
     "db:studio": "drizzle-kit studio",
     "wikidata:snapshot": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/wikidata-snapshot.ts",
     "seed:draft": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/draft-seed.ts",
-    "catalog:build": "tsx --conditions=react-server scripts/build-catalog.ts"
+    "catalog:build": "tsx --conditions=react-server scripts/build-catalog.ts",
+    "db:seed:test": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/seed.ts --test"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",
