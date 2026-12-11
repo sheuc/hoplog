@@ -1,0 +1,893 @@
+ground_id,name,valid_from,valid_to,is_alias
+wd-Q100272042,Snapdragon Stadium,,,false
+wd-Q100272042,Aztec Stadium,,,true
+wd-Q100272042,Bashor Field,,,true
+wd-Q10277233,Estádio Municipal José Maria de Campos Maia,,,false
+wd-Q1028392,Cambuur Stadion,,,false
+wd-Q1030045,Camp del Carrer Indústria,,,false
+wd-Q1030045,Camp de la Industria,,,true
+wd-Q104351532,via Pola field,,,false
+wd-Q1050224,Estádio Beira-Rio,,,false
+wd-Q1050224,Estadio Jose Pinheiro Borda,,,true
+wd-Q1050224,José Pinheiro Borda Stadium,,,true
+wd-Q1050224,Beira-Rio Stadium,,,true
+wd-Q1050224,Giant Stadium of Beira-Rio,,,true
+wd-Q1057274,Estádio D. Afonso Henriques,,,false
+wd-Q1057274,D. Afonso Henriques Stadium,,,true
+wd-Q1062157,Mario Alberto Kempes Stadium,,,false
+wd-Q1062157,Estadio Olimpico Cordoba,,,true
+wd-Q1062157,Chateau Carreras Stadium,,,true
+wd-Q10626,Vicarage Road,,,false
+wd-Q10626,The Vic,,,true
+wd-Q10626,Vicarage Road Stadium,,,true
+wd-Q1066373,Selhurst Park,,,false
+wd-Q1070150,Jan Breydel Stadium,,,false
+wd-Q1086620,Stadio Nereo Rocco,,,false
+wd-Q109452443,Çorum City Stadium,,,false
+wd-Q109452443,Çorum Stadium,,,true
+wd-Q1112724,De Meer Stadion,,,false
+wd-Q1112858,Historic Crew Stadium,,,false
+wd-Q1112858,Columbus Crew Stadium,,,true
+wd-Q1112858,Crew Stadium,,,true
+wd-Q1112858,Mapfre Stadium,,,true
+wd-Q1121760,Parc des sports du Moulin du Comte,1912-09-15,1915-01-01,false
+wd-Q1121760,Stade de la route de Lorient,1915-01-01,2015-06-12,false
+wd-Q1121760,Roazhon Park,2015-06-12,,false
+wd-Q1121760,Lorient road stadium,,,true
+wd-Q1122715,Estadi Ciutat de València,,,false
+wd-Q1122715,Ciudad de Valencia Stadium,,,true
+wd-Q1122715,Ciutat de Valencia Stadium,,,true
+wd-Q1122715,Stadium of the City of Valencia,,,true
+wd-Q1122715,City of Valencia Stadium,,,true
+wd-Q1132413,Soldier Field,,,false
+wd-Q1132413,Municipal Grant Park Stadium,,,true
+wd-Q1140457,Toyota Stadium,,,false
+wd-Q1140457,FC Dallas Stadium,,,true
+wd-Q1140457,Pizza Hut Park,,,true
+wd-Q1140457,Toyota Stadium FC Dallas,,,true
+wd-Q1141104,FC Zwolle Stadion,2008-01-01,2012-06-07,false
+wd-Q1141104,IJsseldelta Stadion,2012-06-07,2016-06-30,false
+wd-Q1141104,MAC³PARK stadion,2016-07-01,,false
+wd-Q1141104,IJsseldeltastadion,,,true
+wd-Q1141958,Deepdale,,,false
+wd-Q1141958,Deepdale Stadium,,,true
+wd-Q1142992,Nissan Stadium,,,false
+wd-Q1142992,Adelphia Coliseum,,,true
+wd-Q1142992,The Coliseum,,,true
+wd-Q1142992,LP Field,,,true
+wd-Q1147565,Stade du Pays de Charleroi,,,false
+wd-Q115372,Stadio Giuseppe Sinigaglia,,,false
+wd-Q1167583,Estádio Cidade de Barcelos,,,false
+wd-Q1167583,Estadio do Gil Vicente,,,true
+wd-Q1192458,Libertadores de América Stadium,,,false
+wd-Q1192458,Estadio Libertadores de America,,,true
+wd-Q1192458,Estadio de Independiente,,,true
+wd-Q1194137,Juan Carmelo Zerillo Stadium,,,false
+wd-Q1196031,El Cilindro,,,false
+wd-Q1196031,Racing Club Stadium,,,true
+wd-Q1196031,President Perón Stadium,,,true
+wd-Q1196031,Presidente Peron Stadium,,,true
+wd-Q1196031,Estadio Presidente Perón,,,true
+wd-Q1196031,Estadio El Cilindro,,,true
+wd-Q1196603,José Amalfitani Stadium,,,false
+wd-Q1196603,Estadio José Amalfitani,,,true
+wd-Q1202579,Racecourse Ground,,,false
+wd-Q1202579,Y Cae Ras,,,true
+wd-Q1202579,Racecourse Stadium,,,true
+wd-Q1202579,Wrexham Racecourse,,,true
+wd-Q1202579,Glyndŵr University Racecourse Stadium,,,true
+wd-Q1210268,Dick's Sporting Goods Park,,,false
+wd-Q1210268,DSG Park,,,true
+wd-Q123017,Carrow Road,,,false
+wd-Q12305087,camp de l’Hotel Casanovas,,,false
+wd-Q12305089,Camp del carrer Muntaner,,,false
+wd-Q124769,Estadio Cuauhtémoc,,,false
+wd-Q124769,Cuauhtemoc Stadium,,,true
+wd-Q1251370,Oosterpark Stadion,,,false
+wd-Q126844,Estadio Benito Villamarín,,,false
+wd-Q1272724,Estádio do Marítimo,,,false
+wd-Q1272724,Estadio dos Barreiros,,,true
+wd-Q1272724,O Caldeirão,,,true
+wd-Q1272724,Estádio do Professor Marcelo Caetano,,,true
+wd-Q1272724,Campo dos Barreiros,,,true
+wd-Q127372,Allianz Riviera,,,false
+wd-Q127429,Allianz Arena,,,false
+wd-Q127429,Fußball Arena München,,,true
+wd-Q127429,FIFA World Cup Stadium Munich,,,true
+wd-Q127429,Munich Football Arena,,,true
+wd-Q12808383,Alanya Oba Stadium,,,false
+wd-Q1293399,Estádio Municipal 22 de Junho,,,false
+wd-Q129870,SNP Arena,,,false
+wd-Q129870,Rhein-Neckar Arena,,,true
+wd-Q129870,Wirsol Rhein-Neckar-Arena,,,true
+wd-Q129870,PreZero Arena,,,true
+wd-Q1308618,Morelos Stadium,,,false
+wd-Q1308618,"""El Coloso del Quinceo""",,,true
+wd-Q1308618,"""Quinceo neighborhood Colossus""",,,true
+wd-Q131610,Munich Olympic Stadium,,,false
+wd-Q131610,Olympiastadion,,,true
+wd-Q131610,Olympic Stadium in Munich,,,true
+wd-Q1325234,Estadi de Sarrià,,,false
+wd-Q1326578,Abanca Balaídos Stadium,,,false
+wd-Q1326578,Estadio Municipal de Balaídos,,,true
+wd-Q1326578,Balaidos,,,true
+wd-Q1327235,Estádio Couto Pereira,,,false
+wd-Q133566,Giuseppe Meazza Stadium,,,false
+wd-Q133566,Stadio San Siro,,,true
+wd-Q133566,San Siro Stadium,,,true
+wd-Q133566,Meazza Stadium,,,true
+wd-Q133566,Stadio Giuseppe Meazza,,,true
+wd-Q133566,G. Meazza Stadium,,,true
+wd-Q133566,San Siro,,,true
+wd-Q133566,La Scala del calcio,,,true
+wd-Q1346716,Jalisco Stadium,,,false
+wd-Q1346716,Estadio Jalisco,,,true
+wd-Q1346716,Independencia Road Colossus,,,true
+wd-Q1346716,Coloso de la Calzada Independencia,,,true
+wd-Q1347183,Stade de l'Abbé-Deschamps,,,false
+wd-Q1347183,Stade Abbé deschamps,,,true
+wd-Q1362236,Neo Química Arena,,,false
+wd-Q1362236,Arena Corinthians,,,true
+wd-Q1369026,Estadio 15 de Abril,,,false
+wd-Q1369026,Estadio Union Santa Fe,,,true
+wd-Q1369082,Estadio La Boutique,,,false
+wd-Q1369082,Estadio Francisco Cabases,,,true
+wd-Q1369082,Estadio Boutique de Barrio Jardin,,,true
+wd-Q1369097,Ciudad de los Deportes Stadium,,,false
+wd-Q1369097,Estadio Ciudad de los Deportes,,,true
+wd-Q1369097,Estadio Azul,,,true
+wd-Q1369097,Estadio de la ciudad de deportes,,,true
+wd-Q1369155,Estadio Corona,,,false
+wd-Q1369186,Diego Armando Maradona Stadium,,,false
+wd-Q1369186,Estadio Argentinos Juniors,,,true
+wd-Q1369255,Gorda hilda,,,false
+wd-Q1369255,Estadio Hidalgo,,,true
+wd-Q1369255,El Huracán,,,true
+wd-Q1369255,The Hurricane,,,true
+wd-Q1369282,José María Minella Stadium,,,false
+wd-Q1369282,Estadio Jose Maria Minella,,,true
+wd-Q1369353,"Estadio Luis ""Pirata"" Fuente",,,false
+wd-Q1369353,"Luis ""Pirata"" Fuente Stadium",,,true
+wd-Q1369353,Estadio Luis de la Fuente,,,true
+wd-Q1369353,"""El Coloso del Fraccionamiento Virginia""",,,true
+wd-Q1369353,"""Colossus of the Virginia mejor casa de los equipos de Veracruz """,,,true
+wd-Q1369357,Marcelo Bielsa Stadium,,,false
+wd-Q1369357,Coloso del Parque,,,true
+wd-Q1369357,El Coloso del Parque,,,true
+wd-Q1369357,Estadio Newell's,,,true
+wd-Q1369390,Mendizorrotza Stadium,,,false
+wd-Q1369390,Mendizorroza Stadium,,,true
+wd-Q1369432,Estadio Monumental José Fierro,,,false
+wd-Q1369432,Estadio Jose Fierro,,,true
+wd-Q1369510,León Stadium,,,false
+wd-Q1369510,Nou Camp,,,true
+wd-Q1369510,Guanajuato Stadium,,,true
+wd-Q1369510,Nou Camp Stadium,,,true
+wd-Q1369510,Estadio Leon,,,true
+wd-Q1369529,Estadio Olímpico Benito Juárez,,,false
+wd-Q1369661,Victoria Stadium,,,false
+wd-Q1369661,Estadio Victoria,,,true
+wd-Q1369675,Estádio do Fontelo,,,false
+wd-Q1369687,Metropolitano Stadium,,,false
+wd-Q1369687,Estadio de Madrid,,,true
+wd-Q1369687,Cívitas Metropolitano,,,true
+wd-Q1369687,Wanda Metropolitano,,,true
+wd-Q1369687,Estadio Metropolitano,,,true
+wd-Q1369687,Metropolitano of Madrid,,,true
+wd-Q1370647,Estádio António Coimbra da Mota,,,false
+wd-Q1370706,Estádio Municipal de Arouca,,,false
+wd-Q1370747,Estádio Palestra Itália,,,false
+wd-Q1370765,Estádio da Madeira,,,false
+wd-Q1374804,Euroborg,,,false
+wd-Q1408176,Willem II Stadion,1995-05-31,2009-01-30,false
+wd-Q1408176,Koning Willem II Stadion,2009-01-30,,false
+wd-Q1410402,Pierre Mauroy Stadium,,,false
+wd-Q1410402,Grand Stade Lille Metropole,,,true
+wd-Q1410402,Stade Pierre-Mauroy,,,true
+wd-Q1410402,Decathlon Arena – Stade Pierre-Mauroy,,,true
+wd-Q1420267,Yeni Rize Şehir Stadı,,,false
+wd-Q1432517,Stade Francis-Le Blé,,,false
+wd-Q14914703,Beşiktaş Stadium,,,false
+wd-Q14914703,Vodafone Arena,,,true
+wd-Q14914703,BJK Stadium,,,true
+wd-Q14914703,Beşiktaş JK Stadium,,,true
+wd-Q14914703,Vodafone Park,,,true
+wd-Q150928,Westfalenstadion,,,false
+wd-Q150928,Signal Iduna Park,,,true
+wd-Q150928,BVB Stadium Dortmund,,,true
+wd-Q150933,Volksparkstadion,,,false
+wd-Q150933,"FIFA World Cup Stadium, Hamburg",,,true
+wd-Q150933,Volkspark Stadium,,,true
+wd-Q150933,Volksparkstadium,,,true
+wd-Q150933,Hamburg Stadium,,,true
+wd-Q150933,HSV Stadium,,,true
+wd-Q150933,Hamburg SV Stadium,,,true
+wd-Q150933,Volksparkstadion Hamburg,,,true
+wd-Q150933,People's Park Stadium,,,true
+wd-Q150961,Arena AufSchalke,,,false
+wd-Q150961,Veltins-Arena,,,true
+wd-Q150961,Arena of Schalke,,,true
+wd-Q1514798,America First Field,,,false
+wd-Q1514798,Rio Tinto Stadium,,,true
+wd-Q1514798,Rio Tinto,,,true
+wd-Q1514798,the RioT,,,true
+wd-Q1514798,RioT,,,true
+wd-Q151893,RheinEnergie Stadion,,,false
+wd-Q151893,Cologne Stadium,,,true
+wd-Q152349,MHPArena,,,false
+wd-Q152349,Neckarstadion,,,true
+wd-Q152349,Gottlieb-Daimler-Stadion,,,true
+wd-Q152349,Mercedes-Benz Arena,,,true
+wd-Q152349,MHP-Arena,,,true
+wd-Q152349,Stuttgart Arena,,,true
+wd-Q153312,Robert F. Kennedy Memorial Stadium,,,false
+wd-Q153312,RFK Stadium,,,true
+wd-Q153312,District of Columbia Stadium,,,true
+wd-Q153312,DC Stadium,,,true
+wd-Q1535701,İsmetpaşa Stadium,,,false
+wd-Q1535701,İzmit İsmetpaşa Stadium,,,true
+wd-Q154074,ista-Borussia-Park,,,false
+wd-Q154074,Stadion im Borussia-Park,,,true
+wd-Q154475,Weserstadion,,,false
+wd-Q154475,Bremer Kampfbahn,,,true
+wd-Q154475,IKE-Stadion,,,true
+wd-Q154475,Weser-Stadion,,,true
+wd-Q154475,ABTS-Kampfbahn,,,true
+wd-Q154475,Wohninvest Weserstadion,,,true
+wd-Q1546623,Griffin Park,,,false
+wd-Q155174,Maracanã Stadium,,,false
+wd-Q155174,Maralrkeueoecana Stadium,,,true
+wd-Q155174,Estádio Jornalista Mário Filho,,,true
+wd-Q1554251,Guldensporen Stadion,,,false
+wd-Q156630,BayArena,,,false
+wd-Q1569222,Wagner & Partners Stadion,1999-01-01,2008-01-01,false
+wd-Q1569222,Fortuna Stadion,2008-01-01,2009-01-01,false
+wd-Q1569222,Trendwork Arena,2009-01-01,2013-01-01,false
+wd-Q1569222,Offermans Joosten Stadion,2013-01-01,2014-01-01,false
+wd-Q1569222,Fortuna Sittard Stadion,2014-01-01,,false
+wd-Q157273,Waldstadion,,2005-01-01,false
+wd-Q157273,Commerzbank-Arena,2005-01-01,2020-01-01,false
+wd-Q157273,Deutsche Bank Park,2020-01-01,,false
+wd-Q157273,Waldstadion Frankfurt,,,true
+wd-Q157273,Frankfurter Waldstadion,,,true
+wd-Q157273,Frankfurt Arena,,,true
+wd-Q159848,Camp Nou,,,false
+wd-Q159848,Estadi del Futbol Club Barcelona,,,true
+wd-Q159848,Nou Camp,,,true
+wd-Q159848,Spotify Camp Nou,,,true
+wd-Q159884,Stadio Olimpico,,,false
+wd-Q159884,Stadio Olimpico di Roma,,,true
+wd-Q159884,Olympic Stadium of Rome,,,true
+wd-Q159884,Olimpico Stadium,,,true
+wd-Q159884,The Olimpico,,,true
+wd-Q1637843,PPL Park,2010-01-01,2015-01-01,false
+wd-Q1637843,Talen Energy Stadium,2015-01-01,2020-01-01,false
+wd-Q1637843,Subaru Park,2020-01-01,,false
+wd-Q163995,Emirates Stadium,,,false
+wd-Q163995,The Emirates Stadium,,,true
+wd-Q163995,Arsenal Stadium,,,true
+wd-Q163995,The Emirates,,,true
+wd-Q164027,Bernabéu,,,false
+wd-Q164027,Bernabeu Stadium,,,true
+wd-Q164027,Santiago Bernabeu Stadium,,,true
+wd-Q164027,Estadio Santiago Bernabéu,,,true
+wd-Q164027,E.S.B,,,true
+wd-Q164027,Real Madrid Stadium,,,true
+wd-Q164027,The Bernabeu,,,true
+wd-Q1649637,Oosterenkstadion,,,false
+wd-Q167418,WWK Arena,,,false
+wd-Q167418,Augsburg Arena,,,true
+wd-Q167418,Impuls Arena,,,true
+wd-Q167418,SGL Arena,,,true
+wd-Q167418,"FIFA U-20 Women's World Cup Stadium, Augsburg",,,true
+wd-Q167418,"FIFA Women's World Cup Stadium, Augsburg",,,true
+wd-Q1675996,Stadion Galgenwaard,,,false
+wd-Q1675996,Galgenwaard Stadium,,,true
+wd-Q1675996,Galgenwaard,,,true
+wd-Q16846942,Inter&Co Stadium,,,false
+wd-Q16846942,Orlando City Stadium,,,true
+wd-Q16846942,Exploria Stadium,,,true
+wd-Q16846942,Orlando City SC Stadium,,,true
+wd-Q1711746,Jules Ottenstadion,,,false
+wd-Q171458,Stamford Bridge,,,false
+wd-Q171458,The Bridge,,,true
+wd-Q17182993,Başakşehir Fatih Terim Stadium,,,false
+wd-Q17182993,Başakşehir Stadyumu,,,true
+wd-Q172190,London Stadium,,,false
+wd-Q172190,London Olympic Stadium,,,true
+wd-Q172190,Olympic Stadium in London,,,true
+wd-Q172190,Olympic Stadium London,,,true
+wd-Q17512849,Gaziantep Stadium,,,false
+wd-Q17512849,Gaziantep Arena,,,true
+wd-Q17512849,Kalyon Stadium,,,true
+wd-Q175339,Villa Park,,,false
+wd-Q175339,Aston Lower Grounds,,,true
+wd-Q176157,Barradão,,,false
+wd-Q176460,Shell Energy Stadium,,,false
+wd-Q176460,BBVA Compass Stadium,,,true
+wd-Q176460,BBVA Stadium,,,true
+wd-Q176460,PNC Stadium,,,true
+wd-Q1770357,Recep Tayyip Erdoğan Stadium,,,false
+wd-Q1770357,Kasımpaşa Stadium,,,true
+wd-Q1787141,Sporting Park,,,false
+wd-Q1787141,Livestrong Sporting Park,,,true
+wd-Q1818527,Estadio Víctor Manuel Reyna,,,false
+wd-Q182864,San Mamés Stadium,,,false
+wd-Q182864,Estadio San Mamés,,,true
+wd-Q182864,San Mamés Barria,,,true
+wd-Q182864,Athletic Stadium,,,true
+wd-Q1850335,Regenboogstadion,,,false
+wd-Q1851616,Stadio Brianteo,,,false
+wd-Q1851616,U-Power Stadium,,,true
+wd-Q1851894,Schoonenberg,1948-03-27,2009-01-01,false
+wd-Q1851894,Tata Steelstadion,2009-01-01,2014-01-01,false
+wd-Q1851894,Telstar Stadion,2014-01-01,2016-02-05,false
+wd-Q1851894,Rabobank IJmond Stadion,2016-02-05,2020-04-30,false
+wd-Q1851894,Telstar Stadion,2020-05-01,2020-12-31,false
+wd-Q1851894,BUKO Stadion,2021-01-01,2023-01-01,false
+wd-Q1851894,711 Stadion,2023-01-01,2025-07-01,false
+wd-Q1851894,BUKO Stadion,2025-07-01,,false
+wd-Q1851894,Tata Steel Stadion,,,true
+wd-Q1851894,Telstar Station,,,true
+wd-Q1857355,Estadio Metropolitano de Madrid,,,false
+wd-Q1862372,stade Marie-Marvingt,,,false
+wd-Q1862372,Stade Le Mans,,,true
+wd-Q1862372,MMArena,,,true
+wd-Q186425,White Hart Lane,,,false
+wd-Q186425,The Lane,,,true
+wd-Q18682950,Guillermo Laza stadium,,,false
+wd-Q1887221,Mapei Stadium - Città del Tricolore,,,false
+wd-Q1887221,Stadio Citta del Tricolore,,,true
+wd-Q1887221,Stadio Giglio,,,true
+wd-Q1899248,Sportpark De Vrolijkheid,,,false
+wd-Q191774,St James’ Park,,,false
+wd-Q193431,Parc des Princes,,,false
+wd-Q195391,Campos de Sport de El Sardinero,,,false
+wd-Q195391,Estadio El Sardinero,,,true
+wd-Q19611724,Kocaeli Stadium,,,false
+wd-Q1980,stade de Gerland,,2017-01-01,false
+wd-Q1980,Matmut Stadium Gerland,2017-01-01,,false
+wd-Q1980,Matmut stadium,,,true
+wd-Q1980,Matmut Stadium de Gerland,,,true
+wd-Q199359,Camping World Stadium,,,false
+wd-Q199359,Florida Citrus Bowl Stadium,,,true
+wd-Q199359,Orlando Citrus Bowl,,,true
+wd-Q199359,Citrus Bowl,,,true
+wd-Q2001732,Stade de l'Aube,,,false
+wd-Q2004426,Corona Stadium,,,false
+wd-Q2004426,"""La Casa del Dolor Ajeno""",,,true
+wd-Q2004426,"""El Templo del Desierto""",,,true
+wd-Q2004426,"""The Alien Pain House""",,,true
+wd-Q2004426,"""The Desert's Temple""",,,true
+wd-Q200684,The Home Depot Center,2003-06-01,2013-06-01,false
+wd-Q200684,StubHub Center,2013-06-01,2018-12-31,false
+wd-Q200684,Dignity Health Sports Park,2019-01-01,,false
+wd-Q200684,Home Depot Center,,,true
+wd-Q201612,Pride Park Stadium,,,false
+wd-Q201612,iPro Stadium,,,true
+wd-Q202150,stade Vélodrome,1937-01-01,2016-06-01,false
+wd-Q202150,Orange Vélodrome,2016-06-01,,false
+wd-Q202150,Velodrome,,,true
+wd-Q202150,Cepac Velodrome,,,true
+wd-Q202762,Mestalla Stadium,,,false
+wd-Q202762,El Mestalla Stadium,,,true
+wd-Q205309,Arsenal Stadium,,,false
+wd-Q205309,Highbury,,,true
+wd-Q205309,Highbury stadium,,,true
+wd-Q2053951,Parque Asturias,,,false
+wd-Q207109,Amsterdam ArenA,,2018-08-01,false
+wd-Q207109,Johan Cruijff ArenA,2018-08-01,,false
+wd-Q207109,ArenA,,,true
+wd-Q207109,Johan Cruyff Arena,,,true
+wd-Q207626,Vicente Calderón Stadium,,,false
+wd-Q207626,Calderon Stadium,,,true
+wd-Q2093647,Saputo Stadium,,,false
+wd-Q2093647,Stade Saputo,,,true
+wd-Q210466,Red Bull Arena,,,false
+wd-Q210466,Zentralstadion,,,true
+wd-Q210466,Leipzig Stadium,,,true
+wd-Q2135912,Freethiel Stadion,,,false
+wd-Q2135912,Freethiel,,,true
+wd-Q214629,Stadio Benito Mussolini,1933-01-01,1945-01-01,false
+wd-Q214629,Stadio Comunale,1945-01-01,1986-01-01,false
+wd-Q214629,Stadio comunale Vittorio Pozzo,1986-01-01,2005-01-01,false
+wd-Q214629,Stadio Olimpico,2005-01-01,2016-01-01,false
+wd-Q214629,Stadio Olimpico Grande Torino,2016-01-01,,false
+wd-Q214629,Comunale Vittorio Pozzo Stadium,,,true
+wd-Q214629,Olympic Stadium Grande Torino,,,true
+wd-Q214629,Grande Torino Stadium,,,true
+wd-Q214629,Grande Torino Olympic Stadium,,,true
+wd-Q215493,Stadio delle Alpi,,,false
+wd-Q215493,Stadium of the Alps,,,true
+wd-Q219462,Stade Océane,,,false
+wd-Q22096111,Banc of California Stadium,2016-01-01,2023-01-19,false
+wd-Q22096111,BMO Stadium,2023-01-19,,false
+wd-Q22096111,LAFC Stadium,,,true
+wd-Q22096111,Los Angeles FC Stadium,,,true
+wd-Q22096631,Allianz Field,,,false
+wd-Q22096631,Minnesota United FC Stadium,,,true
+wd-Q22096631,Cloud City,,,true
+wd-Q221122,Atatürk Olympic Stadium,,,false
+wd-Q221122,Olympic Stadium,,,true
+wd-Q22130,Estadio Municipal de Abanca Riazor,,,false
+wd-Q22130,Estadio de Abanca Riazor,,,true
+wd-Q22130,Estadio de Riazor,,,true
+wd-Q222865,Şükrü Saracoğlu Stadium,,,false
+wd-Q222865,Saracoglu Stadium,,,true
+wd-Q222865,Fenerbahce Sukru Saracoglu Stadium,,,true
+wd-Q228630,Zuiderpark Stadion,,,false
+wd-Q2298643,Stadion Woudestein,1902-01-01,2000-01-01,false
+wd-Q2298643,Stadion Stad Rotterdam Verzekeringen,2000-01-01,2004-01-01,false
+wd-Q2298643,Stadion Woudestein,2004-01-01,2017-04-30,false
+wd-Q2298643,Van Donge & De Roo Stadion,2017-05-01,2025-01-01,false
+wd-Q2298643,Stadion Woudestein,2025-01-01,,false
+wd-Q2298643,Woudestein,,,true
+wd-Q2336192,De Baandert,,,false
+wd-Q242772,Toughsheet Community Stadium,,,false
+wd-Q242772,Macron Stadium,,,true
+wd-Q242772,Bolton Stadium,,,true
+wd-Q242772,Reebok Stadium,,,true
+wd-Q242772,University of Bolton Stadium,,,true
+wd-Q245085,Ewood Park,,,false
+wd-Q24839,Stadio Is Arenas,,,false
+wd-Q24839,Stadio Comunale Is Arenas,,,true
+wd-Q254903,Grünwalder Stadion,,,false
+wd-Q254903,Städtisches Stadion an der Grünwalder Straße 4,,,true
+wd-Q254903,Sportplatz des Turnvereins München von 1860 an der Grünwalder Straße 10,,,true
+wd-Q254903,Sportplatz des Turn- und Sportvereins München von 1860 an der Grünwalder Straße 10,,,true
+wd-Q254903,Sportplatz des Sportvereins München von 1860 an der Grünwalder Straße 10,,,true
+wd-Q254903,Stadion des Sportvereins München von 1860 an der Grünwalder Straße 10,,,true
+wd-Q254903,1860-Heinrich-Zisch-Stadion,,,true
+wd-Q254903,Städtische Hanns-Braun-Kampfbahn,,,true
+wd-Q254903,Städtisches Stadion an der Grünwalder Straße 10,,,true
+wd-Q254903,Städtische Bezirkssportanlagean der Grünwalder Straße 4,,,true
+wd-Q2552609,Het Houten Stadion,,,false
+wd-Q256588,Parque de Jogos Comendador Joaquim de Almeida Freitas,,,false
+wd-Q259830,İzmir Atatürk Stadium,,,false
+wd-Q259830,Atatürk Stadium,,,true
+wd-Q262291,Providence Park,,,false
+wd-Q262291,Civic Stadium,,,true
+wd-Q262291,PGE Park,,,true
+wd-Q262291,Multnomah Stadium,,,true
+wd-Q262291,Multnomah Field,,,true
+wd-Q262291,Jeld-Wen Field,,,true
+wd-Q262326,Lotto Park,,,false
+wd-Q262326,Constant Vanden Stock Stadium,,,true
+wd-Q262326,Émile Versé Stadium,,,true
+wd-Q262326,Astrid Park,,,true
+wd-Q270474,Stadio Giovanni Berta,1930-10-01,1940-01-01,false
+wd-Q270474,Stadio Comunale,1940-01-01,1991-11-26,false
+wd-Q270474,Stadio Artemio Franchi,1991-11-26,,false
+wd-Q270474,Stadio Artemio Franchi Florence,,,true
+wd-Q270474,Artemio Franchi Stadium,,,true
+wd-Q270474,Franchi Stadium of Florence,,,true
+wd-Q2706196,Caliente Stadium,,,false
+wd-Q2706196,"""La Perrera""",,,true
+wd-Q2706196,Estadio Caliente,,,true
+wd-Q2706196,"""The Dog Pound""",,,true
+wd-Q2706196,Estadio Caliente Xoloitzcuintles,,,true
+wd-Q271454,Estádio do Dragão,,,false
+wd-Q271454,Estádio do Futebol Clube do Porto,,,true
+wd-Q271454,Estádio do FC Porto,,,true
+wd-Q271454,Estádio do Porto,,,true
+wd-Q271568,Stadio Luigi Ferraris,,,false
+wd-Q271568,Stade Marassi,,,true
+wd-Q271568,Stade Luigi-Ferraris,,,true
+wd-Q2736585,Estádio da Luz (1954),,,false
+wd-Q2736585,Estádio do Sport Lisboa e Benfica,,,true
+wd-Q2736585,Estádio de Carnide,,,true
+wd-Q2736585,A Catedral,,,true
+wd-Q2736585,O Inferno da Luz,,,true
+wd-Q2744854,Florent Beeckmanstadion,,,false
+wd-Q275429,Ramón Sánchez Pizjuán Stadium,,,false
+wd-Q275429,Estadio Ramon Sanchez Pizjuan,,,true
+wd-Q275429,Pizjuan Stadium,,,true
+wd-Q275429,Pizjuan,,,true
+wd-Q275715,Lluís Companys Olympic Stadium,,,false
+wd-Q275715,Montjuïc Stadium,,,true
+wd-Q275715,Montjuïc Olympic Stadium,,,true
+wd-Q275715,Lluís Companys Stadium,,,true
+wd-Q275715,Companys Olympic Stadium,,,true
+wd-Q275715,Companys Stadium,,,true
+wd-Q275715,Barcelona Olympic Stadium,,,true
+wd-Q275715,Estadi Olímpic Lluís Companys,,,true
+wd-Q276354,"Monumental Stadium, Buenos Aires",,,false
+wd-Q276354,River Plate Stadium,,,true
+wd-Q276354,Antonio Vespucio Liberti Stadium,,,true
+wd-Q276354,El Monumental Estadio,,,true
+wd-Q276354,The Monumental Stadium,,,true
+wd-Q276354,Estadio Mas Monumental,,,true
+wd-Q276354,Mas Monumental,,,true
+wd-Q280141,Estadio Tomás Adolfo Ducó,,,false
+wd-Q280141,Estadio de Huracan,,,true
+wd-Q28451127,Eryaman Stadium,,,false
+wd-Q29043488,Johan Cruijff Stadium,,,false
+wd-Q29043488,Estadi Johan Cruijff,,,true
+wd-Q2907951,Bobby Dodd Stadium,,,false
+wd-Q2907951,Bobby Dodd Stadium at Historic Grant Field,,,true
+wd-Q2907951,Grant Field,,,true
+wd-Q29347805,Hill Dickinson Stadium,,,false
+wd-Q29347805,Everton Stadium,,,true
+wd-Q29655396,Benito Stirpe Stadium,,,false
+wd-Q29655396,Stirpe Stadium,,,true
+wd-Q29655396,Stadio Benito Stirpe,,,true
+wd-Q301760,Den Dreef,,,false
+wd-Q3046470,PayPal Park,,,false
+wd-Q3046470,Avaya Stadium,,,true
+wd-Q3046470,Earthquakes Stadium,,,true
+wd-Q3053249,Empire Field,,,false
+wd-Q3058823,Estadio Tamaulipas,,,false
+wd-Q3058827,Estadio Monterrey,,,false
+wd-Q3058827,Estadio de Fútbol Monterrey,,,true
+wd-Q3058827,"""The Steel Giant el coloso deW la pastora""",,,true
+wd-Q3058827,Leonel Gonzales Stadium,,,true
+wd-Q3058827,Estadio BBVA Bancomer,,,true
+wd-Q3058827,Monterrey Football Stadium,,,true
+wd-Q3059095,Estádio José Gomes,,,false
+wd-Q3059095,Estádio da Reboleira,,,true
+wd-Q30591730,Energizer Park,,,false
+wd-Q30591730,Saint Louis MLS stadium,,,true
+wd-Q30591730,St. Louis MLS stadium,,,true
+wd-Q30591730,St. Louis City SC stadium,,,true
+wd-Q30591730,St. Louis City stadium,,,true
+wd-Q30591730,Centene Stadium,,,true
+wd-Q30591730,CityPark,,,true
+wd-Q30880646,Unipol Domus,,,false
+wd-Q30880646,Sardegna Arena,,,true
+wd-Q311458,Dreisamstadion,,,false
+wd-Q311458,badenova-Stadion,,,true
+wd-Q311458,MAGE SOLAR Stadion,,,true
+wd-Q311458,Schwarzwald-Stadion,,,true
+wd-Q311458,Stadion an der Schwarzwaldstraße,,,true
+wd-Q31670,Kiyan Prince Foundation Stadium,,,false
+wd-Q31670,Loftus Road Stadium,,,true
+wd-Q31670,Queens Park Rangers Stadium,,,true
+wd-Q31670,Loftus Road London,,,true
+wd-Q31670,Loftus Road,,,true
+wd-Q31678,The Hawthorns,,,false
+wd-Q318043,Craven Cottage,,,false
+wd-Q318125,Abe Lenstra Stadion,,,false
+wd-Q318125,Abe Lenstra Stadium,,,true
+wd-Q318851,Stade Louis II,,,false
+wd-Q318851,Louis II Stadium,,,true
+wd-Q31969,Stadium of Light,,,false
+wd-Q320454,Estadio Azteca,,,false
+wd-Q320454,El Coloso de Santa Úrsula,,,true
+wd-Q320454,Coloso de Santa Úrsula,,,true
+wd-Q330298,De Kuip,,,false
+wd-Q330298,Stadion Feyenoord (De Kuip),,,true
+wd-Q330298,Stadion Feĳenoord,,,true
+wd-Q330298,Stadion 'Feyenoord,,,true
+wd-Q3342107,Nippert Stadium,,,false
+wd-Q3495665,Joseph Marien Stadium,,,false
+wd-Q3495665,Stade de La Butte,,,true
+wd-Q3495828,Juan Domingo Perón Stadium,,,false
+wd-Q3495828,Estadio Juan Domingo Peron,,,true
+wd-Q3495828,Estadio Instituto Cordoba,,,true
+wd-Q3495828,Estadio Monumental Alta Cordoba,,,true
+wd-Q3512039,Huntington Bank Stadium,,,false
+wd-Q3512039,TCF Bank Stadium,,,true
+wd-Q3514858,Estádio de São Miguel,,,false
+wd-Q3514858,Estádio do Santa Clara,,,true
+wd-Q3733326,Alvear y Tagle Stadium,,,false
+wd-Q373355,Gillette Stadium,,,false
+wd-Q373355,Boston Stadium,,,true
+wd-Q374883,Stade de la Meinau,,,false
+wd-Q375365,Giants Stadium,,,false
+wd-Q375365,Meadowlands Stadium,,,true
+wd-Q380823,Molineux Stadium,,,false
+wd-Q380823,Molineux Football Stadium,,,true
+wd-Q380823,Molineux Soccer Stadium,,,true
+wd-Q387213,Stade Raymond Kopa,,,false
+wd-Q387691,Estádio das Antas,,,false
+wd-Q39189,Stade du Moustoir,,,false
+wd-Q39189,Stade Yves Allainmat,,,true
+wd-Q392494,Mewa Arena,,,false
+wd-Q392494,Coface Arena,,,true
+wd-Q392494,Opel Arena,,,true
+wd-Q3967740,Amsicora stadium,,,false
+wd-Q431094,Legends Field,,,false
+wd-Q431094,CommunityAmerica Ballpark,,,true
+wd-Q431094,T-Bones Stadium,,,true
+wd-Q431094,Field of Legends,,,true
+wd-Q45671,Anfield,,,false
+wd-Q45671,Anfield Stadium,,,true
+wd-Q45671,The Anfield,,,true
+wd-Q45671,Liverpool Stadium,,,true
+wd-Q45671,Anfield Road,,,true
+wd-Q473223,RCDE Stadium,,,false
+wd-Q473223,Estadi Cornella-El Prat,,,true
+wd-Q473223,Cornella-El Prat Stadium,,,true
+wd-Q473223,Stage Front Stadium,,,true
+wd-Q474858,Waldstadion an der Kaiserlinde,,,false
+wd-Q47528203,Geodis Park,,,false
+wd-Q47528203,Nashville Fairgrounds Stadium,,,true
+wd-Q4788902,Allianz Parque,,,false
+wd-Q48159,Etihad Stadium,,,false
+wd-Q48159,COMS,,,true
+wd-Q48159,Docklands Stadium,,,true
+wd-Q48159,City of Manchester Stadium,,,true
+wd-Q4841281,Baenão,,,false
+wd-Q48804509,Stallaggio Meloni,,,false
+wd-Q4887216,Benedetti–Wehrli Stadium,,,false
+wd-Q500922,Britannia Stadium,,,false
+wd-Q500922,The Britannia Stadium,,,true
+wd-Q500922,bet365 Stadium,,,true
+wd-Q500972,Philips Stadion,,,false
+wd-Q500972,PSV Stadion,,,true
+wd-Q500972,Philips Sportpark,,,true
+wd-Q502799,Estadio Feliciano Gambarte,,,false
+wd-Q502799,Estadio Godoy Cruz,,,true
+wd-Q5028461,Campo da Feiteira,,,false
+wd-Q5028467,Campo de Benfica,,,false
+wd-Q5028478,Campo de Sete Rios,,,false
+wd-Q515782,Stayen,,,false
+wd-Q515782,Daio Wasabi Stayen Stadium,,,true
+wd-Q515782,Staaienveld,,,true
+wd-Q515782,Hell of Stayen,,,true
+wd-Q5203387,Audi Field,,,false
+wd-Q5203387,D.C. United Stadium,,,true
+wd-Q533015,Estadio Ciudad de Lanús Néstor Díaz Pérez,,,false
+wd-Q533015,Estadio Ciudad de Lanus,,,true
+wd-Q533015,La Fortaleza Granate,,,true
+wd-Q5400104,autista Tragantini Stadium,,,false
+wd-Q5400254,Estadio Ingeniero Hilario Sánchez,,,false
+wd-Q5400433,Norberto Tomaghello Stadium,,,false
+wd-Q5400444,Estadio Olímpico de C.U.,,,false
+wd-Q5402133,Estádio Nabi Abi Chedid,,,false
+wd-Q5402203,Estádio das Amoreiras,,,false
+wd-Q5402203,Amoreiras,,,true
+wd-Q5402203,Amoreiras Stadium,,,true
+wd-Q5402218,Estádio do Campo Grande,,,false
+wd-Q5402218,Campo Grande Stadium,,,true
+wd-Q541391,Stade Charléty,,,false
+wd-Q541391,Stade Sebastien Charlety,,,true
+wd-Q544553,Arrowhead Stadium,,2021-03-01,false
+wd-Q544553,GEHA Field at Arrowhead Stadium,2021-03-01,2026-08-05,false
+wd-Q544553,Arrowhead Stadium,2026-08-05,,false
+wd-Q544553,Kansas City Stadium,,,true
+wd-Q54465634,West End Stadium,,2021-04-21,false
+wd-Q54465634,TQL Stadium,2021-04-21,,false
+wd-Q54465634,FC Cincinnati stadium,,,true
+wd-Q54465634,WES,,,true
+wd-Q550041,Estádio do Rio Ave FC,,,false
+wd-Q550041,Estádio dos Arcos,,,true
+wd-Q55074091,Tottenham Hotspur Stadium,,,false
+wd-Q55074091,New White Hart Lane,,,true
+wd-Q55074091,Tottenham Stadium,,,true
+wd-Q56278477,Q2 Stadium,,,false
+wd-Q56278477,Austin MLS stadium,,,true
+wd-Q56278477,McKalla Place Soccer Stadium,,,true
+wd-Q56278477,McKalla Place stadium,,,true
+wd-Q56278477,Austin FC stadium,,,true
+wd-Q567339,St Mary's Stadium,,,false
+wd-Q567402,Home Deluxe Arena,,,false
+wd-Q567402,Energieteam Arena,,,true
+wd-Q567402,Paragon Arena,,,true
+wd-Q567402,Benteler-Arena,,,true
+wd-Q567402,SC Paderborn 07 Arena,,,true
+wd-Q580480,Liberty Stadium,,,false
+wd-Q580480,Stadiwm Liberty,,,true
+wd-Q580480,Obafemi Awolowo Stadium,,,true
+wd-Q588926,Stadio Pierluigi Penzo,,,false
+wd-Q593446,City Ground,,,false
+wd-Q593446,The City Ground,,,true
+wd-Q599468,Estadio Florencio Sola,,,false
+wd-Q599468,Florencio Sola Stadium,,,true
+wd-Q604859,Nemesio Diez Stadium,,,false
+wd-Q604859,"""La Bombonera""",,,true
+wd-Q604859,Estadio Nemesio Díez Riega,,,true
+wd-Q604859,Estadio Nemesio Díez,,,true
+wd-Q606803,Arena da Baixada,,,false
+wd-Q606803,Estádio Mário Celso Petraglia,,,true
+wd-Q606856,Het Kuipje,,,false
+wd-Q6099597,Samsun 19 Mayıs Stadium,,,false
+wd-Q6099597,Samsun New 19 Mayıs Stadium,,,true
+wd-Q6099597,Samsun Yeni 19 Mayıs Stadium,,,true
+wd-Q610546,Stadio Ennio Tardini,,,false
+wd-Q612227,BC Place,,,false
+wd-Q612736,Lumen Field,,,false
+wd-Q612736,The Hawk,,,true
+wd-Q619094,Dean Court,,,false
+wd-Q619094,Vitality Stadium,,,true
+wd-Q619105,Sincil Bank,,,false
+wd-Q619409,Brighton Community Stadium,,,false
+wd-Q619409,Amex Stadium,,,true
+wd-Q619409,Falmer Stadium,,,true
+wd-Q619409,American Express Community Stadium,,,true
+wd-Q619505,Elland Road,,,false
+wd-Q619531,Fratton Park,,,false
+wd-Q619558,Portman Road,,,false
+wd-Q619558,Ivy Lane,,,true
+wd-Q62149,Juventus Stadium,,,false
+wd-Q62149,Allianz Stadium Turin,,,true
+wd-Q630160,MKM Stadium,,,false
+wd-Q630160,Kingston Communications Stadium,,,true
+wd-Q630160,KC Stadium,,,true
+wd-Q630160,Hull City Stadium,,,true
+wd-Q630160,KCOM Stadium,,,true
+wd-Q640031,Stadio Friuli,,,false
+wd-Q640031,Friuli Stadium,,,true
+wd-Q640031,Dacia Arena,,,true
+wd-Q64586775,Europa-Park-Stadion,,,false
+wd-Q64586775,Stadion am Wolfswinkel,,,true
+wd-Q649755,AFAS Stadion KV Mechelen,,,false
+wd-Q6499360,Arena Fonte Nova,,,false
+wd-Q65045869,ScottsMiracle-Gro Field,,,false
+wd-Q65045869,New Crew Stadium,,,true
+wd-Q65045869,Lower.com Field,,,true
+wd-Q65240568,Inter Miami CF Stadium,,,false
+wd-Q65240568,Drive Pink Stadium,,,true
+wd-Q65240568,DRV PNK Stadium,,,true
+wd-Q65240568,Chase Stadium,,,true
+wd-Q655175,Estádio do Pacaembu,,,false
+wd-Q655753,Arena do Grêmio,,,false
+wd-Q655753,Arena of Gremio,,,true
+wd-Q666183,Estadio Akron,,,false
+wd-Q666183,Omnilife Stadium,,,true
+wd-Q666183,Estadio Omnilife,,,true
+wd-Q666183,Estadio Chivas,,,true
+wd-Q666183,Chivas Stadium,,,true
+wd-Q666183,Estadio Chiva,,,true
+wd-Q668094,Sparta Stadion Het Kasteel,,,false
+wd-Q668147,Konya Atatürk Stadium,,,false
+wd-Q678824,Estadio Jorge Luis Hirschi,,,false
+wd-Q678824,Estadio Uno,,,true
+wd-Q678824,Estadio Estudiantes La Plata,,,true
+wd-Q678824,Estadio Jorge Hirschi,,,true
+wd-Q683112,Turf Moor,,,false
+wd-Q684727,Stadio Via del Mare,,,false
+wd-Q684727,Stadio Ettore Giardiniero,,,true
+wd-Q695879,La Rosaleda Stadium,,,false
+wd-Q695879,Estadio La Rosaleda,,,true
+wd-Q7007552,Mercedes-Benz Stadium,,,false
+wd-Q7007552,New Falcons Stadium,,,true
+wd-Q7007552,New Atlanta Stadium,,,true
+wd-Q7009690,Konya Büyükşehir Stadium,,,false
+wd-Q7009690,New Konya Stadium,,,true
+wd-Q7012155,Papara Park,,,false
+wd-Q7012155,New Trabzon Stadium,,,true
+wd-Q7012155,Medical Park Stadium,,,true
+wd-Q713216,Corregidora Stadium,,,false
+wd-Q713216,Estadio Corregidora,,,true
+wd-Q713216,Estadio Corregidora de Querétaro,,,true
+wd-Q713216,El Coloso del Cimatario,,,true
+wd-Q713597,Gigante de Arroyito Stadium,,,false
+wd-Q713597,Rosario Central Stadium,,,true
+wd-Q720978,WerkTalent Stadion,,,false
+wd-Q720978,Kyocera Stadion,,,true
+wd-Q720978,Cars Jeans Stadion,,,true
+wd-Q720978,ADO Den Haag Stadion,,,true
+wd-Q720978,Bingoal Stadion,,,true
+wd-Q720983,Stadion de Goffert,,,false
+wd-Q720983,Goffertstadion,,,true
+wd-Q720983,McDOS Goffertstadion,,,true
+wd-Q721419,Estádio São Januário,,,false
+wd-Q726370,Ashton Gate Stadium,,,false
+wd-Q726370,Ashton Gate,,,true
+wd-Q727389,De Grolsch Veste,,,false
+wd-Q735783,El Sadar Stadium,,,false
+wd-Q735783,Estadio El Sadar,,,true
+wd-Q738044,Stadium Municipal,,,false
+wd-Q738044,Stadium municipal de Toulouse,,,true
+wd-Q738044,Stadium de Toulouse,,,true
+wd-Q741157,Estadio de la Cerámica,,,false
+wd-Q741157,The Ceramic Stadium,,,true
+wd-Q741157,Ceramic Stadium,,,true
+wd-Q741157,Ceramica Stadium,,,true
+wd-Q741755,Estádio Urbano Caldeira,,,false
+wd-Q749172,Stadion An der Alten Försterei,,,false
+wd-Q753529,Yankee Stadium,,,false
+wd-Q753529,New Yankee Stadium,,,true
+wd-Q754200,Sant'Elia stadium,,,false
+wd-Q757182,Stadio Renato Dall'Ara,,,false
+wd-Q757182,Stadio Comunale,,,true
+wd-Q757182,Stadio Dall'Ara,,,true
+wd-Q7596290,Stadion Broodstraat,,,false
+wd-Q761682,Red Bull Arena,2010-01-01,2024-12-11,false
+wd-Q761682,Sports Illustrated Stadium,2024-12-11,,false
+wd-Q761682,"Red Bull Arena, New York Red Bulls",,,true
+wd-Q761682,SI Stadium,,,true
+wd-Q767558,Universitary Olympic Stadium,,,false
+wd-Q767558,Mexico 68',,,true
+wd-Q767558,Universitary Olympic,,,true
+wd-Q767558,Estadio Olimpico Universitario,,,true
+wd-Q767558,Olimpico Universitario,,,true
+wd-Q7703316,Terras do Desembargador,,,false
+wd-Q7703799,Territorio Santos Modelo,,,false
+wd-Q771800,Estadio Universitario,,,false
+wd-Q771800,"""El Volcán""",,,true
+wd-Q771800,Estadio Universitario de Nuevo León,,,true
+wd-Q771800,estadio grande,,,true
+wd-Q771800,Estadio Universitario de Monterrey,,,true
+wd-Q771800,Estadio de la UANL,,,true
+wd-Q774694,Ohio Stadium,,,false
+wd-Q774694,The Horseshoe,,,true
+wd-Q777926,De Adelaarshorst,,,false
+wd-Q780526,Stadio Atleti Azzurri d'Italia,,,false
+wd-Q780526,Gewiss Stadium,,,true
+wd-Q7875112,Estádio da Luz,,,false
+wd-Q7875112,Estádio do Sport Lisboa e Benfica,,,true
+wd-Q7875112,Stadium of Light,,,true
+wd-Q7875112,Stadium of Sport Lisboa e Benfica,,,true
+wd-Q7875112,Benfica Stadium,,,true
+wd-Q7875112,S.L. Benfica Stadium,,,true
+wd-Q796351,BMO Field,,,false
+wd-Q796351,Toronto Stadium,,,true
+wd-Q806673,Ericsson Stadium,1996-01-01,2004-01-01,false
+wd-Q806673,Bank of America Stadium,2004-01-01,,false
+wd-Q806673,Carolinas Stadium,,,true
+wd-Q81492,Rams Park,,,false
+wd-Q81492,Türk Telekom Arena,,,true
+wd-Q81492,nef Stadium,,,true
+wd-Q81492,Ali Sami Yen Stadium,,,true
+wd-Q81492,Ali Sami Yen Spor Kompleksi,,,true
+wd-Q819179,St Andrew's,,,false
+wd-Q819179,St. Andrew's Stadium,,,true
+wd-Q819179,Saint Andrews,,,true
+wd-Q821761,Estádio do Morumbi,,,false
+wd-Q821761,Morumbi Stadium,,,true
+wd-Q821761,Estádio MorumBIS,,,true
+wd-Q822886,Riverside Stadium,,,false
+wd-Q82709,Stadio di Fuorigrotta,1959-12-06,1963-01-01,false
+wd-Q82709,Stadio San Paolo,1963-01-01,2020-12-04,false
+wd-Q82709,Stadio Diego Armando Maradona,2020-12-04,,false
+wd-Q82709,Diego Armando Maradona Stadium,,,true
+wd-Q82709,Stadio Maradona,,,true
+wd-Q82709,Maradona Stadium,,,true
+wd-Q83457,Old Trafford,,,false
+wd-Q83457,Theatre of Dreams,,,true
+wd-Q83457,Old Trafford Stadium,,,true
+wd-Q83457,Manchester United Stadium,,,true
+wd-Q842077,Coventry Building Society Arena,,,false
+wd-Q849239,Estádio Municipal de Braga,,,false
+wd-Q849239,Estádio do S.C. Braga,,,true
+wd-Q849239,Estádio de Braga,,,true
+wd-Q849239,Estádio do Braga,,,true
+wd-Q849239,Estádio Axa,,,true
+wd-Q8507,Parc Olympique Lyonnais,,,false
+wd-Q8507,OL Land,,,true
+wd-Q8507,Stade des Lumières,,,true
+wd-Q8507,Grand Stade de Lyon,,,true
+wd-Q8507,Groupama Stadium,,,true
+wd-Q8507,Stade de Lyon,,,true
+wd-Q854122,Stade Bollaert-Delelis,,,false
+wd-Q854122,Stade Félix-Bollaert,,,true
+wd-Q867902,Cardiff City Stadium,,,false
+wd-Q867902,Stadiwm Dinas Caerdydd,,,true
+wd-Q897533,Bramall Lane,,,false
+wd-Q9008639,Lezama Facilities,,,false
+wd-Q908481,The Den,,,false
+wd-Q908481,The New Den,,,true
+wd-Q909851,Estádio Independência,,,false
+wd-Q910370,Mineirão,,,false
+wd-Q910370,Estádio Governador Magalhães Pinto,,,true
+wd-Q910370,Governor Magalhães Pinto Stadium,,,true
+wd-Q917845,Anoeta Stadium,,,false
+wd-Q917845,Estadio Anoeta,,,true
+wd-Q918580,Camp de Les Corts,,,false
+wd-Q925654,Cegeka Arena,,,false
+wd-Q925654,Cristal Arena,,,true
+wd-Q925654,Luminus Arena,,,true
+wd-Q925728,Estadio Libertad Financiera,,,false
+wd-Q929109,Coliseum Alfonso Pérez,1998-08-30,2023-10-04,false
+wd-Q929109,Coliseum,2023-10-04,,false
+wd-Q929109,Coliseum of Getafe,,,true
+wd-Q929109,Coliseum Stadium,,,true
+wd-Q929109,The Coliseum,,,true
+wd-Q929109,Estadio Coliseum,,,true
+wd-Q9368373,Velòdrom de la Bonanova,,,false
+wd-Q953600,Estadio Manuel Martínez Valero,,,false
+wd-Q953600,Patio del Hércules,,,true
+wd-Q958319,The Valley,,,false
+wd-Q959934,Stade Maurice Dufrasne,,,false
+wd-Q959934,Stade de Sclessin,,,true
+wd-Q959934,Sclessin,,,true
+wd-Q97177489,Arena MRV,,,false
+wd-Q983806,Campo de Fútbol de Vallecas,,,false
+wd-Q999392,Stevens Stadium,,,false
+wd-Q999392,Buck Shaw Stadium,,,true
+wd-Q999392,Estadio Buck Shaw,,,true
+wd-Q999781,SeatGeek Stadium,,,false
+wd-Q999781,Toyota Park,,,true
+wd-Q128468,Wembley Stadium,,,false

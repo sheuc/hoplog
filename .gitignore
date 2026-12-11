@@ -35,3 +35,6 @@ Thumbs.db
 
 # Vercel
 .vercel
+
+# Wikidata snapshot and API cache (rebuilt by `pnpm wikidata:snapshot`)
+data/wikidata/

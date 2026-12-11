@@ -61,6 +61,10 @@ describe('loadCatalog', () => {
     expect(() => loadCatalog(FIXTURE)).not.toThrow();
   });
 
+  it('accepts the curated catalog in data/seed (guards hand edits)', () => {
+    expect(() => loadCatalog('data/seed')).not.toThrow();
+  });
+
   it('names both lines of overlapping home grounds', () => {
     const problems = problemsFor({
       'team-home-grounds.csv': 'team_id,ground_id,valid_from,valid_to\ncu-boca,cu-bombonera,,\ncu-boca,cu-monumental,2000-01-01,\n',

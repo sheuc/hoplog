@@ -21,7 +21,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/seed.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "wikidata:snapshot": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/wikidata-snapshot.ts",
+    "seed:draft": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/draft-seed.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",

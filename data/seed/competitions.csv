@@ -1,0 +1,15 @@
+id,name,country_code,type,tier,time_zone,football_data_code,wikidata_qid
+eng-1,Premier League,GB-ENG,league,1,Europe/London,PL,Q9448
+eng-2,Championship,GB-ENG,league,2,Europe/London,ELC,Q19510
+esp-1,La Liga,ES,league,1,Europe/Madrid,PD,Q324867
+ger-1,Bundesliga,DE,league,1,Europe/Berlin,BL1,Q82595
+ita-1,Serie A,IT,league,1,Europe/Rome,SA,Q15804
+fra-1,Ligue 1,FR,league,1,Europe/Paris,FL1,Q13394
+ned-1,Eredivisie,NL,league,1,Europe/Amsterdam,DED,Q167541
+por-1,Primeira Liga,PT,league,1,Europe/Lisbon,PPL,Q182994
+bra-1,Série A,BR,league,1,America/Sao_Paulo,BSA,Q206813
+arg-1,Liga Profesional,AR,league,1,America/Argentina/Buenos_Aires,,Q223170
+usa-1,Major League Soccer,US,league,1,America/New_York,,Q18543
+mex-1,Liga MX,MX,league,1,America/Mexico_City,,Q764690
+bel-1,Belgian Pro League,BE,league,1,Europe/Brussels,,Q216022
+tur-1,Süper Lig,TR,league,1,Europe/Istanbul,,Q485568
