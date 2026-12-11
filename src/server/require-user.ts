@@ -14,7 +14,9 @@ export type SessionUser = {
 };
 
 export async function getSessionUser(): Promise<SessionUser | null> {
-  const result = await getAuth().api.getSession({ headers: await headers() });
+  // Read the request first: during prerendering this suspends before auth is set up.
+  const requestHeaders = await headers();
+  const result = await getAuth().api.getSession({ headers: requestHeaders });
   if (!result?.user) return null;
   const u = result.user as typeof result.user & { handle?: string | null; profilePublic?: boolean };
   return { id: u.id, name: u.name, handle: u.handle ?? null, profilePublic: u.profilePublic ?? false };

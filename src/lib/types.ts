@@ -78,6 +78,49 @@ export function attendanceInputSchema(today: string) {
 export type AttendanceInput = z.input<typeof attendanceInputBase>;
 export type ValidAttendanceInput = z.output<typeof attendanceInputBase>;
 
+/** PATCH body: any part of AttendanceInput. Hidden is changed by a Server Action instead. */
+export const attendancePatchSchema = attendanceInputBase.omit({ confirmNearDuplicate: true }).partial().strict();
+export type AttendancePatch = z.input<typeof attendancePatchSchema>;
+
+/** A validation problem as the API returns it. */
+export type Issue = { path: (string | number)[]; message: string };
+
+export function toIssues(error: z.ZodError): Issue[] {
+  return error.issues.map((issue) => ({
+    path: issue.path.filter((p): p is string | number => typeof p !== 'symbol'),
+    message: issue.message,
+  }));
+}
+
+/** ISO 3166-1 alpha-2, or ISO 3166-2 for UK nations (GB-ENG). */
+const countryCode = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z]{2}(-[A-Z0-9]{1,3})?$/, 'Use a country code such as GB-ENG, ES or BR');
+const entityName = z.string().trim().min(2).max(100);
+
+export const newTeamSchema = z.object({
+  name: entityName,
+  countryCode,
+  kind: z.enum(['club', 'national']).default('club'),
+});
+export type NewTeam = z.input<typeof newTeamSchema>;
+
+export const newGroundSchema = z.object({
+  name: entityName,
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  city: z.string().trim().min(1).max(100).nullish(),
+  countryCode,
+});
+export type NewGround = z.input<typeof newGroundSchema>;
+
+export const linkTeamSchema = z.object({
+  footballDataTeamId: z.number().int().positive(),
+  teamId: id,
+});
+
 /** A stored attendance as the API returns it. */
 export type Attendance = {
   id: string;

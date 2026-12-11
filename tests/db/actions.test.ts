@@ -1,0 +1,179 @@
+// The Server Actions, run against a test database with the session and
+// Next's cache functions replaced.
+
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { eq } from 'drizzle-orm';
+import type { Database } from '@/db/client';
+import { user } from '@/db/schema';
+import type { SessionUser } from '@/server/require-user';
+import { createTestDb, type TestDb } from '../helpers/db';
+
+const state = vi.hoisted(() => ({
+  db: undefined as Database | undefined,
+  user: null as SessionUser | null,
+  tags: [] as string[],
+}));
+
+vi.mock('@/db/client', async (original) => ({
+  ...(await original<typeof import('@/db/client')>()),
+  getDb: () => state.db,
+}));
+vi.mock('@/server/require-user', async (original) => {
+  const actual = await original<typeof import('@/server/require-user')>();
+  return {
+    ...actual,
+    requireUserForApi: async () => {
+      if (!state.user) throw new actual.UnauthenticatedError();
+      return state.user;
+    },
+  };
+});
+vi.mock('next/cache', () => ({
+  revalidateTag: (tag: string) => state.tags.push(`revalidate ${tag}`),
+  updateTag: (tag: string) => state.tags.push(`update ${tag}`),
+}));
+
+const { deleteAttendance, setDisplayName, setHandle, setHidden, setProfilePublic } = await import('@/server/actions');
+const { createAttendance } = await import('@/server/attendances');
+
+let t: TestDb;
+const as = (id: string) => {
+  state.user = { id, name: id, handle: null, profilePublic: false };
+};
+
+beforeAll(async () => {
+  t = await createTestDb();
+  state.db = t.db;
+  await t.db.insert(user).values([
+    { id: 'u1', name: 'One', email: 'one@example.test' },
+    { id: 'u2', name: 'Two', email: 'two@example.test', handle: 'taken-handle' },
+  ]);
+});
+afterAll(async () => {
+  await t.drop();
+});
+beforeEach(() => {
+  state.tags = [];
+  as('u1');
+});
+
+async function logMatch(userId: string, localDate: string) {
+  const result = await createAttendance(
+    t.db,
+    userId,
+    {
+      localDate,
+      homeTeamId: 'cu-inter',
+      awayTeamId: 'cu-milan',
+      groundId: 'cu-san-siro',
+      groundSource: 'home_ground_history',
+      status: 'played',
+      source: 'manual',
+    },
+    '2026-12-11',
+  );
+  if (!('ok' in result)) throw new Error('setup failed');
+  return result.ok.id;
+}
+
+async function userRow(id: string) {
+  const [row] = await t.db.select().from(user).where(eq(user.id, id));
+  return row!;
+}
+
+describe('signed out', () => {
+  it('every action asks the user to sign in', async () => {
+    state.user = null;
+    for (const result of [
+      await setHidden('x', true),
+      await deleteAttendance('x'),
+      await setProfilePublic(true),
+      await setHandle('someone'),
+      await setDisplayName('Someone'),
+    ]) {
+      expect(result).toEqual({ error: expect.stringContaining('signed out') });
+    }
+  });
+});
+
+describe('setHidden and deleteAttendance', () => {
+  it('hiding clears the profile now; showing rebuilds it in the background', async () => {
+    const id = await logMatch('u1', '2020-01-01');
+    expect(await setHidden(id, true)).toEqual({ ok: true });
+    expect(await setHidden(id, false)).toEqual({ ok: true });
+    expect(state.tags).toEqual(['update profile:u1', 'revalidate profile:u1']);
+  });
+
+  it('can’t touch another user’s match', async () => {
+    const id = await logMatch('u2', '2020-01-02');
+    expect(await setHidden(id, true)).toEqual({ error: 'That match doesn’t exist.' });
+    expect(await deleteAttendance(id)).toEqual({ error: 'That match doesn’t exist.' });
+    expect(state.tags).toEqual([]);
+  });
+
+  it('deletes and clears the profile now', async () => {
+    const id = await logMatch('u1', '2020-01-03');
+    expect(await deleteAttendance(id)).toEqual({ ok: true });
+    expect(await deleteAttendance(id)).toEqual({ error: 'That match doesn’t exist.' });
+    expect(state.tags).toEqual(['update profile:u1']);
+  });
+
+  it('rejects arguments of the wrong type', async () => {
+    expect(await setHidden(1 as unknown as string, true)).toEqual({ error: 'Bad request.' });
+    expect(await setHidden('x', 'yes' as unknown as boolean)).toEqual({ error: 'Bad request.' });
+    expect(await deleteAttendance({} as unknown as string)).toEqual({ error: 'Bad request.' });
+  });
+});
+
+describe('handle and public profile', () => {
+  it('refuses to go public without a handle', async () => {
+    expect(await setProfilePublic(true)).toEqual({ error: expect.stringContaining('Choose a handle') });
+    expect((await userRow('u1')).profilePublic).toBe(false);
+  });
+
+  it('checks the handle rules and that it’s free', async () => {
+    expect(await setHandle('ab')).toEqual({ error: expect.stringContaining('3 to 30') });
+    expect(await setHandle('settings')).toEqual({ error: 'That handle is reserved' });
+    expect(await setHandle('Taken-Handle')).toEqual({ error: 'That handle is taken.' });
+    expect(await setHandle(42 as unknown as string)).toEqual({ error: 'Bad request.' });
+  });
+
+  it('sets a handle (lower-cased), then changing it clears both old and new', async () => {
+    expect(await setHandle(' First-One ')).toEqual({ ok: true });
+    expect((await userRow('u1')).handle).toBe('first-one');
+    expect(await setHandle('first-one')).toEqual({ ok: true }); // unchanged: nothing to clear
+    expect(await setHandle('second-one')).toEqual({ ok: true });
+    expect(state.tags).toEqual([
+      'update profile:u1',
+      'update handle:first-one',
+      'update profile:u1',
+      'update handle:first-one',
+      'update handle:second-one',
+    ]);
+  });
+
+  it('goes public and private, clearing the profile each time', async () => {
+    expect(await setProfilePublic(true)).toEqual({ ok: true });
+    expect((await userRow('u1')).profilePublic).toBe(true);
+    expect(await setProfilePublic(false)).toEqual({ ok: true });
+    expect((await userRow('u1')).profilePublic).toBe(false);
+    expect(state.tags).toEqual([
+      'update profile:u1',
+      'update handle:second-one',
+      'update profile:u1',
+      'update handle:second-one',
+    ]);
+    expect(await setProfilePublic('yes' as unknown as boolean)).toEqual({ error: 'Bad request.' });
+  });
+});
+
+describe('setDisplayName', () => {
+  it('trims and limits the name', async () => {
+    expect(await setDisplayName('   ')).toEqual({ error: expect.stringContaining('1 to 60') });
+    expect(await setDisplayName('x'.repeat(61))).toEqual({ error: expect.stringContaining('1 to 60') });
+    expect(await setDisplayName(null as unknown as string)).toEqual({ error: 'Bad request.' });
+    expect(await setDisplayName('  Chester  ')).toEqual({ ok: true });
+    expect((await userRow('u1')).name).toBe('Chester');
+    expect(state.tags).toEqual(['revalidate profile:u1']);
+  });
+});

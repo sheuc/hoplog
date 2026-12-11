@@ -10,7 +10,8 @@ import { parseArgs } from 'node:util';
 import { hashPassword } from 'better-auth/crypto';
 import { Pool } from 'pg';
 import { createDb, type Database } from '@/db/client';
-import { account, user } from '@/db/schema';
+import { eq } from 'drizzle-orm';
+import { account, attendances, grounds, teams, user } from '@/db/schema';
 import { applyCatalog } from '@/db/seed/apply';
 import { CatalogError, loadCatalog } from '@/db/seed/catalog';
 
@@ -40,7 +41,14 @@ async function seedTestUser(db: Database) {
   await db
     .insert(user)
     .values({ ...E2E_USER, emailVerified: true })
-    .onConflictDoUpdate({ target: user.id, set: { email: E2E_USER.email, handle: E2E_USER.handle } });
+    .onConflictDoUpdate({
+      target: user.id,
+      set: { email: E2E_USER.email, name: E2E_USER.name, handle: E2E_USER.handle, profilePublic: false },
+    });
+  // Start every end-to-end run from an empty log.
+  await db.delete(attendances).where(eq(attendances.userId, E2E_USER.id));
+  await db.delete(teams).where(eq(teams.createdByUserId, E2E_USER.id));
+  await db.delete(grounds).where(eq(grounds.createdByUserId, E2E_USER.id));
   await db
     .insert(account)
     .values({ id: 'e2e-account', accountId: E2E_USER.id, providerId: 'credential', userId: E2E_USER.id, password: hash })
@@ -54,7 +62,7 @@ try {
   console.log(`Seeded from ${values.catalog}:`, counts);
   if (values.test) {
     await seedTestUser(db);
-    console.log(`Created test user ${E2E_USER.email}.`);
+    console.log(`Created test user ${E2E_USER.email} with an empty log.`);
   }
 } catch (error) {
   console.error(error instanceof CatalogError ? error.message : error);

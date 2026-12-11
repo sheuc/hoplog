@@ -29,7 +29,7 @@ export function SignInPanel({ testAuth }: { testAuth: boolean }) {
     });
     if (result.error) {
       setBusy(false);
-      setFormError('Wrong email or password.');
+      setFormError(result.error.status === 429 ? 'Too many attempts. Wait a minute.' : 'Wrong email or password.');
       return;
     }
     router.push(AFTER_SIGN_IN);

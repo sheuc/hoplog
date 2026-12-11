@@ -23,3 +23,9 @@ export function getDb(): Database {
   }
   return shared.db;
 }
+
+/** An open transaction from `db.transaction(...)`. */
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+/** Anything queries can run on: the database or a transaction. */
+export type Queryable = Database | Transaction;

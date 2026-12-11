@@ -1,0 +1,88 @@
+'use server';
+
+// The five Server Actions. Arguments come from the browser, so each is
+// checked here; the user is always the session's.
+
+import 'server-only';
+import { eq } from 'drizzle-orm';
+import { getDb } from '@/db/client';
+import { user as users } from '@/db/schema';
+import { handleProblem } from '@/lib/handle';
+import * as attendances from './attendances';
+import { clearProfileNow, profileChanged } from './profile-cache';
+import { requireUserForApi, UnauthenticatedError, type SessionUser } from './require-user';
+
+export type ActionResult = { ok: true } | { error: string };
+
+async function asUser(run: (user: SessionUser) => Promise<ActionResult>): Promise<ActionResult> {
+  try {
+    return await run(await requireUserForApi());
+  } catch (error) {
+    if (error instanceof UnauthenticatedError) return { error: 'You’re signed out. Sign in and try again.' };
+    throw error;
+  }
+}
+
+const NOT_FOUND: ActionResult = { error: 'That match doesn’t exist.' };
+
+export async function setHidden(id: string, hidden: boolean): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (typeof id !== 'string' || typeof hidden !== 'boolean') return { error: 'Bad request.' };
+    if (!(await attendances.setHidden(getDb(), user.id, id, hidden))) return NOT_FOUND;
+    if (hidden) clearProfileNow(user.id);
+    else profileChanged(user.id);
+    return { ok: true };
+  });
+}
+
+export async function deleteAttendance(id: string): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (typeof id !== 'string') return { error: 'Bad request.' };
+    if (!(await attendances.deleteAttendance(getDb(), user.id, id))) return NOT_FOUND;
+    clearProfileNow(user.id);
+    return { ok: true };
+  });
+}
+
+async function currentHandle(userId: string): Promise<string | null> {
+  const [row] = await getDb().select({ handle: users.handle }).from(users).where(eq(users.id, userId));
+  return row?.handle ?? null;
+}
+
+export async function setProfilePublic(value: boolean): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (typeof value !== 'boolean') return { error: 'Bad request.' };
+    const handle = await currentHandle(user.id);
+    if (value && !handle) return { error: 'Choose a handle before making your profile public.' };
+    await getDb().update(users).set({ profilePublic: value }).where(eq(users.id, user.id));
+    clearProfileNow(user.id, handle);
+    return { ok: true };
+  });
+}
+
+export async function setHandle(handle: string): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (typeof handle !== 'string') return { error: 'Bad request.' };
+    const next = handle.trim().toLowerCase();
+    const problem = handleProblem(next);
+    if (problem) return { error: problem };
+    const previous = await currentHandle(user.id);
+    if (previous === next) return { ok: true };
+    const [taken] = await getDb().select({ id: users.id }).from(users).where(eq(users.handle, next));
+    if (taken) return { error: 'That handle is taken.' };
+    await getDb().update(users).set({ handle: next }).where(eq(users.id, user.id));
+    clearProfileNow(user.id, previous, next);
+    return { ok: true };
+  });
+}
+
+export async function setDisplayName(name: string): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (typeof name !== 'string') return { error: 'Bad request.' };
+    const trimmed = name.trim();
+    if (trimmed.length < 1 || trimmed.length > 60) return { error: 'A display name is 1 to 60 characters long.' };
+    await getDb().update(users).set({ name: trimmed }).where(eq(users.id, user.id));
+    profileChanged(user.id);
+    return { ok: true };
+  });
+}

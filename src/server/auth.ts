@@ -21,6 +21,9 @@ function createAuth() {
     database: drizzleAdapter(db, { provider: 'pg', schema: { user, session, account, verification } }),
     // Test-only; sign-up stays off, the test user is created by `db:seed --test`.
     emailAndPassword: { enabled: testAuth, disableSignUp: true },
+    // The end-to-end tests sign in many times a minute from one address,
+    // which the sign-in rate limit would refuse. Never off on Vercel.
+    rateLimit: { enabled: !testAuth && process.env.NODE_ENV === 'production' },
     socialProviders: {
       github: {
         clientId: process.env.GITHUB_CLIENT_ID ?? '',
