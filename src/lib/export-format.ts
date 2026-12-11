@@ -15,6 +15,8 @@ import {
   GROUND_SOURCES,
   scoreSchema,
 } from './types';
+import { COLLECTION_GROUNDS_MAX, COLLECTION_NAME_MAX, COLLECTIONS_MAX } from './collections';
+import { isIsoDate } from './timezone';
 
 export const EXPORT_FORMAT = 'match-tracker-export';
 export const EXPORT_VERSION = 1;
@@ -70,6 +72,17 @@ export const exportFileSchema = z.object({
   attendances: z.array(exportAttendanceSchema).max(20_000),
   /** Grounds on the wishlist. Optional: older files have none. */
   wishlist: z.array(groundRefSchema).max(10_000).default([]),
+  /** The user's own ground lists. Optional: older files have none. */
+  collections: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(COLLECTION_NAME_MAX),
+        deadline: z.string().refine(isIsoDate, 'Not a date').nullable(),
+        grounds: z.array(groundRefSchema).max(COLLECTION_GROUNDS_MAX),
+      }),
+    )
+    .max(COLLECTIONS_MAX)
+    .default([]),
 });
 
 export type ExportFile = z.output<typeof exportFileSchema>;

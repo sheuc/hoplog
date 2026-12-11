@@ -18,6 +18,8 @@ export const RESERVED_HANDLES: ReadonlySet<string> = new Set([
   'sources',
   'stats',
   'grounds',
+  'overview',
+  'import',
   'u',
   'about',
   'help',

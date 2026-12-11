@@ -11,6 +11,7 @@ import type { Attendance, AttendanceInput } from '@/lib/types';
 import { createAttendance, listAttendances } from '@/server/attendances';
 import { createGround, createTeam } from '@/server/catalog';
 import { buildExport, importExport, metresBetween } from '@/server/export-import';
+import { addGround, createCollection, listCollections } from '@/server/collections';
 import { addToWishlist, listWishlist } from '@/server/wishlist';
 import { createTestDb, type TestDb } from '../helpers/db';
 
@@ -124,6 +125,11 @@ beforeAll(async () => {
   await setHidden(source.db, ALICE, cupNight.id, true);
   await addToWishlist(source.db, ALICE, 'cu-bombonera');
   await addToWishlist(source.db, ALICE, ownGroundId);
+  const list = await createCollection(source.db, ALICE, { name: 'Away days', deadline: '2027-05-31' });
+  if (!('ok' in list)) throw new Error('expected a list');
+  await addGround(source.db, ALICE, list.ok, 'cu-bombonera');
+  await addGround(source.db, ALICE, list.ok, ownGroundId);
+  await createCollection(source.db, ALICE, { name: 'Empty', deadline: null });
 
   file = await buildExport(source.db, ALICE, NOW);
 });
@@ -183,10 +189,22 @@ describe('import', () => {
         'Hackney Marshes Pitch 7',
       ]);
 
+      const lists = await listCollections(fresh.db, 'alice-2', TODAY);
+      // One transaction gives every ground the same added time, so compare them sorted.
+      expect(lists.map((l) => [l.name, l.deadline, l.grounds.map((g) => g.name).sort()])).toEqual([
+        ['Away days', '2027-05-31', ['Estadio Alberto J. Armando', 'Hackney Marshes Pitch 7']],
+        ['Empty', null, []],
+      ]);
+
       expect(await importExport(fresh.db, 'alice-2', file, TODAY)).toEqual({
         ok: { created: 0, skipped: 3, failed: [] },
       });
       expect(await listWishlist(fresh.db, 'alice-2', TODAY)).toHaveLength(2);
+      // Lists merge by name rather than doubling up.
+      expect((await listCollections(fresh.db, 'alice-2', TODAY)).map((l) => [l.name, l.grounds.length])).toEqual([
+        ['Away days', 2],
+        ['Empty', 0],
+      ]);
       const ownTeams = await fresh.db.select().from(teams).where(eq(teams.createdByUserId, 'alice-2'));
       const ownGrounds = await fresh.db.select().from(grounds).where(eq(grounds.createdByUserId, 'alice-2'));
       expect(ownTeams).toHaveLength(1);
@@ -196,9 +214,13 @@ describe('import', () => {
     }
   });
 
-  it('exports ratings, check-ins and the wishlist', () => {
+  it('exports ratings, check-ins, the wishlist and ground lists', () => {
     expect(file.attendances.find((a) => a.localDate === '2018-04-14')).toMatchObject({ rating: 5, checkedIn: true });
     expect(file.wishlist).toEqual([expect.objectContaining({ catalogId: 'cu-bombonera' }), { exportId: ownGroundId }]);
+    expect(file.collections).toEqual([
+      { name: 'Away days', deadline: '2027-05-31', grounds: [expect.objectContaining({ catalogId: 'cu-bombonera' }), { exportId: ownGroundId }] },
+      { name: 'Empty', deadline: null, grounds: [] },
+    ]);
   });
 
   it('accepts a file from before ratings, check-ins and the wishlist', async () => {
@@ -208,6 +230,7 @@ describe('import', () => {
       const older = {
         ...file,
         wishlist: undefined,
+        collections: undefined,
         attendances: file.attendances.map((a) => {
           const rest: Partial<typeof a> = { ...a };
           delete rest.rating;
@@ -221,6 +244,7 @@ describe('import', () => {
       const imported = await listAttendances(fresh.db, 'old', {});
       expect(imported.every((a) => a.rating === null && !a.checkedIn)).toBe(true);
       expect(await listWishlist(fresh.db, 'old', TODAY)).toEqual([]);
+      expect(await listCollections(fresh.db, 'old', TODAY)).toEqual([]);
     } finally {
       await fresh.drop();
     }

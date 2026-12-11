@@ -5,16 +5,25 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import type { MapMode } from '@/config/app';
-import type { GroundPoint } from './GroundMap';
+import type { MapLine } from '@/lib/map-lines';
+import type { GroundPoint, MapOrigin } from './GroundMap';
 
 const GroundMap = dynamic(() => import('./GroundMap'), {
   ssr: false,
   loading: () => <div className="h-80 w-full rounded-md bg-stone-100" />,
 });
 
-type Props = { grounds: readonly GroundPoint[]; mode: MapMode; wishlist?: readonly GroundPoint[] };
+type Props = {
+  grounds: readonly GroundPoint[];
+  mode: MapMode;
+  wishlist?: readonly GroundPoint[];
+  lines?: readonly MapLine[];
+  origin?: MapOrigin;
+  linesLabel?: string;
+  label?: string;
+};
 
-export function GroundMapLazy({ grounds, mode, wishlist }: Props) {
+export function GroundMapLazy({ grounds, mode, wishlist, ...rest }: Props) {
   const placeholder = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -35,5 +44,5 @@ export function GroundMapLazy({ grounds, mode, wishlist }: Props) {
   }, []);
 
   if (grounds.length === 0 && !wishlist?.length) return null;
-  return visible ? <GroundMap grounds={grounds} mode={mode} wishlist={wishlist} /> : <div ref={placeholder} className="h-80 w-full rounded-md bg-stone-100" />;
+  return visible ? <GroundMap grounds={grounds} mode={mode} wishlist={wishlist} {...rest} /> : <div ref={placeholder} className="h-80 w-full rounded-md bg-stone-100" />;
 }

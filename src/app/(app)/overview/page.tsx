@@ -13,6 +13,7 @@ import { onThisDay } from '@/lib/insights';
 import { summarizeProfile } from '@/lib/profile';
 import { todayUtc } from '@/lib/timezone';
 import { loadChecklistDefs, loadProfileRows } from '@/server/insights';
+import { nextFixtures } from '@/server/fixtures';
 import { loadHomeClub } from '@/server/home-club';
 import { requireUserForPage } from '@/server/require-user';
 import { listWishlist } from '@/server/wishlist';
@@ -202,6 +203,18 @@ async function Overview() {
         </Link>
       </section>
 
+      {home.team && (
+        <Suspense
+          fallback={
+            <section aria-label="Next fixtures" className={`${card} px-6 py-4 text-sm text-stone-500`}>
+              Loading {home.team.name}’s fixtures…
+            </section>
+          }
+        >
+          <NextFixtures teamId={home.team.id} teamName={home.team.name} />
+        </Suspense>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Recent matches */}
         <section aria-label="Recent matches" className={`${card} flex flex-col lg:col-span-2`}>
@@ -277,5 +290,46 @@ async function Overview() {
 
       {stats.matches > 0 && <ChecklistList checklists={summary.checklists} limit={3} />}
     </div>
+  );
+}
+
+/** The home club's next fixtures from football-data.org. See src/server/fixtures.ts. */
+async function NextFixtures({ teamId, teamName }: { teamId: string; teamName: string }) {
+  const result = await nextFixtures(getDb(), teamId);
+  return (
+    <section aria-label="Next fixtures" className={`${card} flex flex-col`}>
+      <div className="flex items-baseline justify-between gap-2 border-b border-stone-100 px-6 py-4">
+        <h2 className="text-lg font-semibold">{teamName}: next fixtures</h2>
+        <Link href="/settings" className="text-sm text-stone-500 hover:underline">
+          Change club
+        </Link>
+      </div>
+      {'unavailable' in result ? (
+        <p className="px-6 py-4 text-sm text-stone-600">
+          Fixtures aren’t available for {teamName}. They come from football-data.org’s free plan, which covers the top European
+          leagues and a few others.
+        </p>
+      ) : 'failed' in result ? (
+        <p className="px-6 py-4 text-sm text-stone-600">The fixtures couldn’t be loaded just now. Try again later.</p>
+      ) : result.fixtures.length === 0 ? (
+        <p className="px-6 py-4 text-sm text-stone-600">No fixtures in the next two months.</p>
+      ) : (
+        <ol className="flex flex-col divide-y divide-stone-100">
+          {result.fixtures.map((f) => (
+            <li key={f.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-6 py-3">
+              <span className="font-medium">
+                {f.homeName} v {f.awayName}{' '}
+                <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-semibold ${f.atHome ? 'bg-brand-100 text-brand-800' : 'bg-stone-100 text-stone-600'}`}>
+                  {f.atHome ? 'Home' : 'Away'}
+                </span>
+              </span>
+              <span className="text-sm text-stone-500">
+                <time dateTime={f.kickoffUtc}>{f.kickoff}</time> · {f.competition}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }

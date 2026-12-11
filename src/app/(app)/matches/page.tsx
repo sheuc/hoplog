@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { MatchList } from '@/components/matches/MatchList';
 import { PendingRefresher } from '@/components/matches/PendingRefresher';
@@ -90,6 +91,12 @@ async function Matches({ searchParams }: { searchParams: PageProps<'/matches'>['
         </button>
       </form>
       <MatchList attendances={attendances} competitionNames={competitionNames} linkToEdit />
+      <p className="text-sm text-stone-500">
+        Got years of matches in a spreadsheet?{' '}
+        <Link href="/import" className="text-brand-700 underline">
+          Import them
+        </Link>
+      </p>
     </>
   );
 }

@@ -11,10 +11,15 @@ From the log it also works out:
   years and records, plus distance travelled from a private home location;
 - **badges** for milestones and one-offs, each dated by the match that earned it;
 - **league ground checklists:** how many of each league's current grounds you've been to;
-- a **year in review** and **on this day**.
+- a **year in review** and **on this day**;
+- a **matchday calendar** with week streaks, and a **picture of your totals**
+  to save or share.
 
-Each match can have a 1–5 rating and an opt-in location check-in, and the grounds
-page keeps a private wishlist.
+Each match can have a 1–5 rating and an opt-in location check-in. The grounds
+page keeps a private wishlist and your own **ground lists** (with optional
+deadlines), draws **journey lines** from home, and shows which clubs you've seen
+visit your home club. The overview shows your club's **next fixtures**, and old
+matches can be **imported from a spreadsheet**.
 
 - **Try it:** the demo at `/demo` runs entirely in your browser on sample data;
   nothing is sent to the server.
@@ -77,6 +82,7 @@ page keeps a private wishlist.
 5. [0005: The three rendering rules](docs/decisions/0005-rendering-rules.md)
 6. [0006: Provider and free-tier findings](docs/decisions/0006-provider-findings.md)
 7. [0007: Solo features from mobile trackers](docs/decisions/0007-solo-features.md)
+8. [0008: Features from a ground-mapping site](docs/decisions/0008-map-site-features.md)
 
 ## Running locally
 

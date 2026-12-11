@@ -89,4 +89,31 @@ test('the overview shows the home club and city the user sets, not ones guessed 
   await page.goto('/overview');
   await expect(profile.getByTitle('Home club')).toHaveText('⚽ Newcastle United');
   await expect(profile.getByTitle('Home city')).toHaveText('📍 Newcastle upon Tyne');
+
+  // The home club's fixtures, from the mock provider (which invents a home game against Arsenal).
+  const fixtures = page.getByRole('region', { name: 'Next fixtures' });
+  await expect(fixtures.getByRole('heading', { name: 'Newcastle United: next fixtures' })).toBeVisible();
+  await expect(fixtures.getByText('Newcastle United v Arsenal')).toBeVisible();
+
+  // A home match makes the visiting club show on the grounds page.
+  const home = await page.request.get('/api/teams/wd-Q18716/home-ground?date=2022-08-06');
+  const { groundId } = (await home.json()) as { groundId: string };
+  const logged = await page.request.post('/api/attendances', {
+    data: {
+      localDate: '2022-08-06',
+      homeTeamId: 'wd-Q18716',
+      awayTeamId: 'wd-Q18739',
+      groundId,
+      groundSource: 'home_ground_history',
+      status: 'played',
+      score: { rt: [2, 0] },
+      source: 'manual',
+      confirmNearDuplicate: true,
+    },
+  });
+  expect(logged.status()).toBe(201);
+  await page.goto('/grounds');
+  const visitors = page.getByRole('region', { name: 'Visitors' });
+  await expect(visitors.getByRole('heading', { name: 'Visitors to Newcastle United' })).toBeVisible();
+  await expect(visitors.getByRole('rowheader', { name: 'Sunderland' })).toBeVisible();
 });

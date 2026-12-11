@@ -4,10 +4,13 @@ import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { Page } from '@/components/shell/Page';
 import { BadgeGrid, MatchLine } from '@/components/stats/Insights';
+import { MatchdayCalendar } from '@/components/stats/MatchdayCalendar';
+import { ShareCard } from '@/components/stats/ShareCard';
 import { getDb } from '@/db/client';
 import { computeBadges } from '@/lib/badges';
 import { computeChecklists } from '@/lib/checklists';
 import { countryName, formatMatchDate } from '@/lib/format';
+import { matchdays } from '@/lib/streaks';
 import { todayUtc } from '@/lib/timezone';
 import { monthName, yearReview } from '@/lib/year-review';
 import { loadChecklistDefs, loadProfileRows } from '@/server/insights';
@@ -110,6 +113,11 @@ async function Review({ params }: { params: PageProps<'/stats/[year]'>['params']
           </dl>
         )}
 
+        <section aria-label="Matchdays" className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">Matchdays</h2>
+          <MatchdayCalendar year={year} days={matchdays(rows)} />
+        </section>
+
         {review.newGrounds.length > 0 && (
           <section aria-label="New grounds" className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">New grounds</h2>
@@ -125,6 +133,24 @@ async function Review({ params }: { params: PageProps<'/stats/[year]'>['params']
         )}
 
         {review.badges.length > 0 && <BadgeGrid badges={review.badges} earnedOnly />}
+
+        <section aria-label="Share your year" className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">Share your year</h2>
+          <ShareCard
+            data={{
+              name: user.name,
+              period: String(year),
+              stats: [
+                { label: review.matches === 1 ? 'match' : 'matches', value: String(review.matches) },
+                { label: review.grounds === 1 ? 'ground' : 'grounds', value: String(review.grounds) },
+                { label: 'new grounds', value: String(review.newGrounds.length) },
+                { label: review.goals === 1 ? 'goal' : 'goals', value: String(review.goals) },
+                { label: review.countries.length === 1 ? 'country' : 'countries', value: String(review.countries.length) },
+              ],
+              footnote: review.topGround ? `Most visited: ${review.topGround.name}` : undefined,
+            }}
+          />
+        </section>
       </div>
     </Page>
   );

@@ -8,8 +8,11 @@ import { eq } from 'drizzle-orm';
 import { getDb } from '@/db/client';
 import { user as users } from '@/db/schema';
 import { roundHome } from '@/lib/geo';
+import { todayUtc } from '@/lib/timezone';
 import { handleProblem } from '@/lib/handle';
 import * as attendances from './attendances';
+import * as lists from './collections';
+import * as sheet from './sheet-import';
 import * as homeClub from './home-club';
 import * as wishlist from './wishlist';
 import { clearProfileNow, profileChanged } from './profile-cache';
@@ -137,6 +140,89 @@ export async function removeFromWishlist(groundId: string): Promise<ActionResult
   return asUser(async (user) => {
     if (typeof groundId !== 'string') return { error: 'Bad request.' };
     await wishlist.removeFromWishlist(getDb(), user.id, groundId);
+    return { ok: true };
+  });
+}
+
+const isId = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 100;
+const LIST_MISSING: ActionResult = { error: 'That list doesn’t exist.' };
+const NAME_TAKEN: ActionResult = { error: 'You already have a list with that name.' };
+
+/** A new ground list ("collection"), with an optional deadline (YYYY-MM-DD). */
+export async function createCollection(name: string, deadline: string | null): Promise<ActionResult> {
+  return asUser(async (user) => {
+    const fields = lists.checkFields(name, deadline);
+    if (typeof fields === 'string') return { error: fields };
+    const result = await lists.createCollection(getDb(), user.id, fields);
+    if ('ok' in result) return { ok: true };
+    return result.error === 'taken' ? NAME_TAKEN : { error: 'You have as many lists as you can have. Delete one first.' };
+  });
+}
+
+export async function updateCollection(id: string, name: string, deadline: string | null): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (!isId(id)) return { error: 'Bad request.' };
+    const fields = lists.checkFields(name, deadline);
+    if (typeof fields === 'string') return { error: fields };
+    const result = await lists.updateCollection(getDb(), user.id, id, fields);
+    return result === 'ok' ? { ok: true } : result === 'taken' ? NAME_TAKEN : LIST_MISSING;
+  });
+}
+
+export async function deleteCollection(id: string): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (!isId(id)) return { error: 'Bad request.' };
+    return (await lists.deleteCollection(getDb(), user.id, id)) ? { ok: true } : LIST_MISSING;
+  });
+}
+
+export async function addToCollection(id: string, groundId: string): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (!isId(id) || !isId(groundId)) return { error: 'Bad request.' };
+    switch (await lists.addGround(getDb(), user.id, id, groundId)) {
+      case 'ok':
+        return { ok: true };
+      case 'missing-list':
+        return LIST_MISSING;
+      case 'missing-ground':
+        return { error: 'That ground doesn’t exist.' };
+      case 'full':
+        return { error: 'That list is full.' };
+    }
+  });
+}
+
+export async function removeFromCollection(id: string, groundId: string): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (!isId(id) || !isId(groundId)) return { error: 'Bad request.' };
+    await lists.removeGround(getDb(), user.id, id, groundId);
+    return { ok: true };
+  });
+}
+
+export type ImportSheetResult = { ok: true; outcomes: sheet.RowOutcome[] } | { error: string };
+
+/** Saves rows read from a pasted spreadsheet, each on its own. See src/server/sheet-import.ts. */
+export async function importSheet(rows: sheet.ImportRow[]): Promise<ImportSheetResult> {
+  try {
+    const user = await requireUserForApi();
+    const parsed = sheet.importRowsSchema.safeParse(rows);
+    if (!parsed.success) return { error: 'Bad request.' };
+    const outcomes = await sheet.importRows(getDb(), user.id, parsed.data, todayUtc());
+    if (outcomes.some((o) => o.outcome === 'created')) profileChanged(user.id);
+    return { ok: true, outcomes };
+  } catch (error) {
+    if (error instanceof UnauthenticatedError) return { error: 'You’re signed out. Sign in and try again.' };
+    throw error;
+  }
+}
+
+/** Undoes an import: deletes the matches it made, by ID. */
+export async function undoSheetImport(ids: string[]): Promise<ActionResult> {
+  return asUser(async (user) => {
+    if (!Array.isArray(ids) || ids.length > 500 || !ids.every(isId)) return { error: 'Bad request.' };
+    await sheet.deleteImported(getDb(), user.id, ids);
+    clearProfileNow(user.id);
     return { ok: true };
   });
 }

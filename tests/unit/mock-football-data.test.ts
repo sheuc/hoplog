@@ -76,3 +76,25 @@ describe('the mock API', () => {
     }
   });
 });
+
+describe('team fixtures', () => {
+  it('invents two upcoming fixtures for any team, after dateFrom, in the provider shape', () => {
+    const reply = get('/v4/teams/67/matches?dateFrom=2026-12-11&dateTo=2027-02-09');
+    expect(reply.status).toBe(200);
+    const body = JSON.parse(reply.body);
+    expect(providerMatchListSchema.safeParse(body).success).toBe(true);
+    expect(body.matches.map((m: { utcDate: string; homeTeam: { id: number }; awayTeam: { id: number } }) => [m.utcDate, m.homeTeam.id, m.awayTeam.id])).toEqual([
+      ['2026-12-16T15:00:00Z', 67, 57],
+      ['2026-12-23T15:00:00Z', 73, 67],
+    ]);
+  });
+
+  it('never pairs a team with itself, and needs dateFrom', () => {
+    const body = JSON.parse(get('/v4/teams/57/matches?dateFrom=2026-12-11').body);
+    expect(body.matches.map((m: { homeTeam: { id: number }; awayTeam: { id: number } }) => [m.homeTeam.id, m.awayTeam.id])).toEqual([
+      [57, 73],
+      [73, 57],
+    ]);
+    expect(get('/v4/teams/57/matches').status).toBe(400);
+  });
+});

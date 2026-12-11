@@ -5,16 +5,26 @@
 // fail before the first load, or when nothing has loaded in 8 s. Loaded only
 // in the browser, through GroundMapLazy.
 
-import { LngLatBounds, Map as MapLibre, NavigationControl, Popup, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
+import { LngLatBounds, Map as MapLibre, NavigationControl, Popup, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useRef, useState } from 'react';
 import type { MapMode } from '@/config/app';
+import type { MapLine } from '@/lib/map-lines';
 
 export type GroundPoint = { id: string; name: string; latitude: number; longitude: number; visits: number };
+
+// MapLibre finds its worker next to its own file (import.meta.url), which
+// bundling moves. Without this the worker never loads and nothing is drawn:
+// the bundler copies the worker file and gives its address here.
+setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href);
 
 export const TILES_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const FALLBACK_AFTER_MS = 8_000;
 const NO_POINTS: readonly GroundPoint[] = [];
+const NO_LINES: readonly MapLine[] = [];
+
+/** Where the lines start, such as the private home location: a small dark dot. */
+export type MapOrigin = { latitude: number; longitude: number; label: string };
 
 type Shown = 'loading' | 'tiles' | 'outline' | 'unavailable';
 
@@ -64,6 +74,47 @@ function addWishlist(map: MapLibre, wishlist: readonly GroundPoint[]) {
       'circle-stroke-width': 2,
     },
   });
+}
+
+/** Lines under the dots: thicker for more matches. Hidden until `visible`. */
+function addLines(map: MapLibre, lines: readonly MapLine[], origin: MapOrigin | undefined, visible: boolean) {
+  if (lines.length === 0) return;
+  const visibility = visible ? 'visible' : 'none';
+  map.addSource('lines', {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: lines.map((l) => ({
+        type: 'Feature',
+        properties: { label: l.label, weight: l.weight },
+        geometry: { type: 'LineString', coordinates: l.path },
+      })),
+    },
+  });
+  map.addLayer({
+    id: 'lines',
+    type: 'line',
+    source: 'lines',
+    layout: { 'line-cap': 'round', 'line-join': 'round', visibility },
+    paint: {
+      'line-color': '#3d63ef',
+      'line-opacity': 0.55,
+      'line-width': ['interpolate', ['linear'], ['get', 'weight'], 1, 1.5, 5, 4, 20, 8],
+    },
+  });
+  if (origin) {
+    map.addSource('origin', {
+      type: 'geojson',
+      data: { type: 'Feature', properties: { label: origin.label }, geometry: { type: 'Point', coordinates: [origin.longitude, origin.latitude] } },
+    });
+    map.addLayer({
+      id: 'origin',
+      type: 'circle',
+      source: 'origin',
+      layout: { visibility },
+      paint: { 'circle-color': '#131b42', 'circle-radius': 6, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 },
+    });
+  }
 }
 
 function addGrounds(map: MapLibre, grounds: readonly GroundPoint[], wishlist: readonly GroundPoint[] = []) {
@@ -116,11 +167,40 @@ type MapProps = {
   mode: MapMode;
   /** Grounds still to visit (the signed-in grounds page). */
   wishlist?: readonly GroundPoint[];
+  /** Routes to draw, with a checkbox to show or hide them. */
+  lines?: readonly MapLine[];
+  /** Where the lines start, if they share one point. */
+  origin?: MapOrigin;
+  /** The checkbox's label, such as "Lines from home". */
+  linesLabel?: string;
+  /** The map region's accessible name. */
+  label?: string;
 };
 
-export default function GroundMap({ grounds, mode, wishlist = NO_POINTS }: MapProps) {
+export default function GroundMap({
+  grounds,
+  mode,
+  wishlist = NO_POINTS,
+  lines = NO_LINES,
+  origin,
+  linesLabel = 'Show lines',
+  label = 'Map of grounds',
+}: MapProps) {
   const container = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MapLibre | null>(null);
   const [shown, setShown] = useState<Shown>('loading');
+  const [showLines, setShowLines] = useState(true);
+  // Read when layers are (re)added, so a style switch keeps the checkbox's choice.
+  const showLinesRef = useRef(showLines);
+
+  useEffect(() => {
+    showLinesRef.current = showLines;
+    const map = mapRef.current;
+    if (!map) return;
+    for (const id of ['lines', 'origin']) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', showLines ? 'visible' : 'none');
+    }
+  }, [showLines]);
 
   useEffect(() => {
     if (!container.current) return;
@@ -129,15 +209,27 @@ export default function GroundMap({ grounds, mode, wishlist = NO_POINTS }: MapPr
     let loaded = false;
     let usingOutline = mode === 'outline';
 
+    const addLayers = () => {
+      addLines(map!, lines, origin, showLinesRef.current);
+      addGrounds(map!, grounds, wishlist);
+    };
+
     const fitGrounds = () => {
-      const all = [...grounds, ...wishlist];
+      // Both ends of every line count too, so lines from far away stay in view.
+      const ends = lines.flatMap((l) => (l.path.length > 0 ? [l.path[0]!, l.path[l.path.length - 1]!] : []));
+      const all: [number, number][] = [
+        ...[...grounds, ...wishlist, ...(origin && lines.length > 0 ? [origin] : [])].map(
+          (g): [number, number] => [g.longitude, g.latitude],
+        ),
+        ...ends,
+      ];
       if (!map || all.length === 0) return;
       if (all.length === 1) {
-        map.jumpTo({ center: [all[0]!.longitude, all[0]!.latitude], zoom: 10 });
+        map.jumpTo({ center: all[0]!, zoom: 10 });
         return;
       }
       const bounds = new LngLatBounds();
-      for (const g of all) bounds.extend([g.longitude, g.latitude]);
+      for (const point of all) bounds.extend(point);
       map.fitBounds(bounds, { padding: 40, maxZoom: 10, duration: 0 });
     };
 
@@ -147,7 +239,7 @@ export default function GroundMap({ grounds, mode, wishlist = NO_POINTS }: MapPr
       const style = await outlineStyle();
       if (cancelled) return;
       map.once('style.load', () => {
-        addGrounds(map!, grounds, wishlist);
+        addLayers();
         setShown('outline');
       });
       map.setStyle(style);
@@ -172,7 +264,8 @@ export default function GroundMap({ grounds, mode, wishlist = NO_POINTS }: MapPr
       map.once('load', () => {
         loaded = true;
         clearTimeout(timer);
-        addGrounds(map!, grounds, wishlist);
+        mapRef.current = map!;
+        addLayers();
         fitGrounds();
         setShown(usingOutline ? 'outline' : 'tiles');
       });
@@ -183,6 +276,14 @@ export default function GroundMap({ grounds, mode, wishlist = NO_POINTS }: MapPr
         new Popup({ closeButton: false })
           .setLngLat(feature.geometry.coordinates as [number, number])
           .setText(`${name} · ${visits} ${visits === 1 ? 'visit' : 'visits'}`)
+          .addTo(map!);
+      });
+      map.on('click', 'lines', (event) => {
+        const feature = event.features?.[0];
+        if (!feature) return;
+        new Popup({ closeButton: false })
+          .setLngLat(event.lngLat)
+          .setText((feature.properties as { label: string }).label)
           .addTo(map!);
       });
       map.on('click', 'wishlist', (event) => {
@@ -204,20 +305,31 @@ export default function GroundMap({ grounds, mode, wishlist = NO_POINTS }: MapPr
 
     return () => {
       cancelled = true;
+      mapRef.current = null;
       map?.remove();
     };
-  }, [grounds, wishlist, mode]);
+  }, [grounds, wishlist, lines, origin, mode]);
 
   if (shown === 'unavailable') {
     return <p className="rounded-md bg-stone-100 p-4 text-sm text-stone-600">Map unavailable on this device.</p>;
   }
-  return (
+  const map = (
     <div
       ref={container}
       data-map-style={shown}
       role="region"
-      aria-label="Map of grounds"
+      aria-label={label}
       className="h-80 w-full overflow-hidden rounded-md bg-stone-100"
     />
+  );
+  if (lines.length === 0) return map;
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="flex items-center gap-2 self-start text-sm text-stone-700">
+        <input type="checkbox" checked={showLines} onChange={(e) => setShowLines(e.target.checked)} className="accent-brand-600" />
+        {linesLabel}
+      </label>
+      {map}
+    </div>
   );
 }

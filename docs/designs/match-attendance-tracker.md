@@ -155,6 +155,11 @@ shallow depth. This design goes deep in one place on each side:
 14. **Ratings** (1–5) on each match, and an opt-in **check-in** that marks a
     match logged within 1.5 km of the ground.
 15. **A grounds page** with a private **wishlist** of grounds to visit.
+16. **Ground lists, journey lines, a home-fan visitor map, a matchday heat
+    map with streaks, a shareable card, spreadsheet import and the home
+    club's next fixtures.** See
+    [Lists, journeys, matchdays and fixtures](#lists-journeys-matchdays-and-fixtures)
+    and [0008](../decisions/0008-map-site-features.md).
 
 ## Non-Goals
 
@@ -508,6 +513,19 @@ All IDs are `text`.
     a catalog team or one of the user's own (set to null if it is deleted);
     the city is 1 to 60 characters. Only the overview page shows them.
 
+#### `collections` and `collection_grounds`
+
+*   **`collections`** (`id`, `user_id`, `name`, `deadline`, `created_at`),
+    cascading from the user: the user's own ground lists. The name is 1 to
+    60 characters and unique per user, ignoring case. `deadline` is an
+    optional `date`. At most 50 per user, checked by the server. Private.
+*   **`collection_grounds`** (`collection_id`, `ground_id`, `created_at`),
+    primary key on the pair, cascading from both. At most 300 grounds per
+    list. A ground is one the user can see: a catalog ground or their own.
+*   Progress (how many visited, when the list was completed, whether the
+    deadline was met) is worked out when shown, from the first counted
+    visit to each ground.
+
 **Where Drizzle stops:** unique, check and foreign-key rules are declared in
 `src/db/schema.ts`. The `btree_gist` extension and the two exclusion
 constraints live in one hand-written migration, created with
@@ -723,6 +741,50 @@ rows as the stats; the public view has already dropped hidden ones.
 *   **On this day:** exact-date matches on today's day and month in earlier
     years, on `/matches` and `/stats`.
 
+### Lists, journeys, matchdays and fixtures
+
+Added on 2026-12-11; see [0008](../decisions/0008-map-site-features.md).
+All of it is private and signed-in only, except where noted.
+
+*   **Ground lists** (`/grounds`, "Your lists"): make a list, add grounds,
+    set an optional deadline. Each card shows "N of M", a progress bar and
+    the deadline's status: days left, met, late (completed after it) or
+    missed.
+*   **Journey lines** (`/grounds` map): with a home location set,
+    great-circle lines (`greatCircle` in `src/lib/geo.ts`) from home to each
+    visited ground, weighted by visits. Not on the public profile, since
+    they would show where home is.
+*   **Home-fan visitor map** (`/grounds`, "Visitors"): with a home club set,
+    the counted matches where it was the home team, grouped by the visiting
+    club. A table gives each visitor's matches and the home club's
+    won/drawn/lost against them. Lines run from each visitor's home ground
+    on the match date (from `team_home_grounds`) to the ground used.
+*   **Matchday calendar and streaks** (`/stats`, `/stats/<year>`): a
+    server-drawn SVG grid of the year's matchdays, shaded by matches that
+    day, and the longest and current runs of consecutive weeks (Monday to
+    Sunday) with a match. Only matches with a known day count. The current
+    run counts if it includes this week or last week.
+*   **Shareable card** (`/stats`, `/stats/<year>`): the totals drawn on a
+    canvas, 1080 × 1080 or 1080 × 1920. "Save picture" downloads a PNG;
+    "Share…" appears where the browser can share files. Nothing is
+    uploaded.
+*   **Spreadsheet import** (`/import`, linked from settings and the match
+    list): the browser reads pasted rows (tab, comma or semicolon separated,
+    with or without a header), up to 500 at a time. Dates may be ISO,
+    day-first, month-first or with month names; when the order is unclear
+    the user picks it. Team names are matched to the catalog in the browser,
+    and the user confirms any it is unsure of. The server places each row at
+    the home team's ground on that date and logs it as a manual match. Rows
+    already logged, near-duplicates and rows with no known ground are
+    reported and left out. "Undo import" deletes the rows just created.
+*   **Next fixtures** (overview): with a home club linked to a provider
+    team, the club's next 5 scheduled matches in the coming 60 days, from
+    `GET /v4/teams/{id}/matches?dateFrom=&dateTo=`. Team names come from the
+    catalog; times are shown in the competition's time zone. The result is
+    cached per club and day (`cacheLife('hours')`, or `'minutes'` after a
+    failure). If the club isn't linked or the provider fails, the overview
+    says so and the rest of the page is unaffected.
+
 ### Check-in
 
 *   Off until the user ticks "Check in with my location" on the confirm
@@ -878,8 +940,11 @@ form-action 'self' https://github.com
         scores, status, dates, source, `sourceMatchId`, `hidden`, `notes`,
         `rating` and `checkedIn`.
     *   `wishlist` lists the wishlist's grounds as ground references.
-    *   `rating`, `checkedIn` and `wishlist` were added on 2026-12-11 and are
-        optional, so older files still import; the version stays 1.
+    *   `collections` lists each ground list as `{ name, deadline, grounds }`,
+        with `grounds` as ground references.
+    *   `rating`, `checkedIn`, `wishlist` and `collections` were added on
+        2026-12-11 and are optional, so older files still import; the
+        version stays 1.
     *   Exporting sets `last_exported_at`. The home location, home club and
         home city aren't exported.
 *   **Import (`POST /api/import`),** with a body of up to 4 MB (Vercel's limit
@@ -893,6 +958,9 @@ form-action 'self' https://github.com
         *   a ground counts as the same if it has the same normalized name
             and is within 100 m.
     *   Attendances that hit the unique rule are skipped.
+    *   A ground list merges into the user's list with the same name
+        (ignoring case), or is created if there is room. Grounds that can't
+        be resolved are left out of it.
     *   The response is `{ created, skipped, failed: [{ index, reason }] }`.
     *   Any database error rolls back the whole import.
 *   **Reminder:** settings shows "Last export N days ago" and turns amber
@@ -926,6 +994,11 @@ Every route except `/api/auth/*` needs a session.
 *   `setProfilePublic(value)`, which is refused if `handle` is null
 *   `setHandle(handle)`
 *   `setDisplayName(name)`
+*   `createCollection(name, deadline)`, `updateCollection(id, name, deadline)`,
+    `deleteCollection(id)`, `addToCollection(id, groundId)`,
+    `removeFromCollection(id, groundId)`
+*   `importSheet(rows)`, which returns each row's outcome, and
+    `undoSheetImport(ids)`
 
 **Shared types** (`src/lib/types.ts`, with zod schemas):
 
@@ -1002,6 +1075,15 @@ remove(id: string): Promise<void>
     imported with it.
 *   **Attribution:** MapLibre's attribution control shows the OpenFreeMap and
     OpenStreetMap credits from the style.
+*   **The worker:** MapLibre looks for its worker file next to its own
+    script, which bundling moves. `GroundMap` calls `setWorkerUrl` with
+    `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url)`,
+    so the bundler copies the file and passes its address. Without it the
+    worker fails to load and nothing is drawn.
+*   **Lines:** `GroundMap` can also draw lines (`lines`, with an optional
+    `origin` dot) under the grounds, thicker for a higher weight, with a
+    checkbox to hide them. The view fits the grounds and both ends of every
+    line.
 
 ### Observability
 

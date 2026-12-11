@@ -385,3 +385,41 @@ export const wishlistGrounds = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.groundId] })],
 );
+
+// ---------------------------------------------------------------------------
+// Collections
+// ---------------------------------------------------------------------------
+
+/** The user's own named ground lists, such as "London grounds". Private. */
+export const collections = pgTable(
+  'collections',
+  {
+    id: text().primaryKey(),
+    userId: text()
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    /** Optional: the date the user wants the list done by. */
+    deadline: day(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('collections_user').on(t.userId),
+    uniqueIndex('collections_user_name').on(t.userId, sql`lower(${t.name})`),
+    check('collections_name_length', sql`char_length(${t.name}) BETWEEN 1 AND 60`),
+  ],
+);
+
+export const collectionGrounds = pgTable(
+  'collection_grounds',
+  {
+    collectionId: text()
+      .notNull()
+      .references(() => collections.id, { onDelete: 'cascade' }),
+    groundId: text()
+      .notNull()
+      .references(() => grounds.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.collectionId, t.groundId] })],
+);

@@ -29,8 +29,39 @@ function latest(data: MockData, id: number): MockMatch | undefined {
   return data.updates.find((m) => m.id === id) ?? data.matches.find((m) => m.id === id);
 }
 
+/**
+ * Upcoming fixtures for any team, made up relative to `dateFrom` so they are
+ * always in the future: at home to Arsenal (57) five days on, away at
+ * Tottenham (73) twelve days on. Arsenal and Tottenham get each other.
+ */
+export function inventedFixtures(teamId: number, dateFrom: string) {
+  const team = (id: number, name: string) => ({ id, name, shortName: name });
+  const nameOf = (id: number) => ({ 57: 'Arsenal FC', 73: 'Tottenham Hotspur FC', 67: 'Newcastle United FC' })[id] ?? `Team ${id}`;
+  const homeOpponent = teamId === 57 ? 73 : 57;
+  const awayOpponent = teamId === 73 ? 57 : 73;
+  const fixture = (id: number, days: number, home: number, away: number) => ({
+    id,
+    utcDate: `${shiftDate(dateFrom, days)}T15:00:00Z`,
+    status: 'TIMED',
+    competition: { code: 'PL' },
+    homeTeam: team(home, nameOf(home)),
+    awayTeam: team(away, nameOf(away)),
+    score: { duration: 'REGULAR', fullTime: { home: null, away: null } },
+  });
+  return [fixture(9_800_000 + teamId, 5, teamId, homeOpponent), fixture(9_900_000 + teamId, 12, awayOpponent, teamId)];
+}
+
 export function handleMockRequest(url: URL, data: MockData): MockReply {
   if (url.pathname === '/' || url.pathname === '/health') return json(200, { ok: true });
+
+  const teamMatches = /^\/v4\/teams\/(\d+)\/matches$/.exec(url.pathname);
+  if (teamMatches) {
+    const teamId = Number(teamMatches[1]);
+    const dateFrom = url.searchParams.get('dateFrom');
+    if (!dateFrom) return json(400, { message: 'dateFrom is required' });
+    const matches = inventedFixtures(teamId, dateFrom);
+    return json(200, { filters: { dateFrom }, resultSet: { count: matches.length }, matches });
+  }
 
   const one = /^\/v4\/matches\/(\d+)$/.exec(url.pathname);
   if (one) {

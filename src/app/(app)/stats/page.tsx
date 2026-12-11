@@ -3,9 +3,13 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { Breakdowns, BadgeGrid, ChecklistList, HighlightTiles, MatchLine, Records, TeamRecords } from '@/components/stats/Insights';
 import { Page } from '@/components/shell/Page';
+import { MatchdayCalendar, StreakTiles } from '@/components/stats/MatchdayCalendar';
+import { ShareCard } from '@/components/stats/ShareCard';
 import { StatsSummary } from '@/components/stats/StatsSummary';
 import { getDb } from '@/db/client';
+import { formatKm } from '@/lib/format';
 import { onThisDay } from '@/lib/insights';
+import { matchdays, weekStreaks } from '@/lib/streaks';
 import { summarizeProfile } from '@/lib/profile';
 import { todayUtc } from '@/lib/timezone';
 import { loadChecklistDefs, loadHome, loadProfileRows } from '@/server/insights';
@@ -32,6 +36,10 @@ async function Stats() {
   const [rows, checklists, home] = await Promise.all([loadProfileRows(db, user.id), loadChecklistDefs(db, today), loadHome(db, user.id)]);
   const summary = summarizeProfile(rows, 'private', { checklists, home });
   const anniversaries = onThisDay(rows, today);
+  const days = matchdays(rows);
+  const latestDay = [...days.keys()].sort().at(-1);
+  const calendarYear = Number((latestDay ?? today).slice(0, 4));
+  const { insights, stats } = summary;
 
   if (summary.stats.matches === 0) {
     return (
@@ -69,6 +77,36 @@ async function Stats() {
           </ul>
         </section>
       )}
+
+      <section aria-label="Matchdays" className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold">Matchdays</h2>
+          <Link href={`/stats/${calendarYear}`} className="text-sm text-brand-700 hover:underline">
+            {calendarYear} in review
+          </Link>
+        </div>
+        <StreakTiles streaks={weekStreaks(days, today)} />
+        <MatchdayCalendar year={calendarYear} days={days} />
+      </section>
+
+      <section aria-label="Share your totals" className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Share your totals</h2>
+        <ShareCard
+          data={{
+            name: user.name,
+            period: 'All time',
+            stats: [
+              { label: stats.matches === 1 ? 'match' : 'matches', value: String(stats.matches) },
+              { label: stats.grounds === 1 ? 'ground' : 'grounds', value: String(stats.grounds) },
+              { label: insights.countries.length === 1 ? 'country' : 'countries', value: String(insights.countries.length) },
+              { label: stats.goals === 1 ? 'goal' : 'goals', value: String(stats.goals) },
+              { label: 'teams seen', value: String(insights.teams.length) },
+              ...(insights.distance ? [{ label: 'travelled', value: formatKm(insights.distance.roundTripKm) }] : []),
+            ],
+            footnote: insights.mostVisited ? `Most visited: ${insights.mostVisited.name}` : undefined,
+          }}
+        />
+      </section>
 
       <BadgeGrid badges={summary.badges} />
       <ChecklistList checklists={summary.checklists} />

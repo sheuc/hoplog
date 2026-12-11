@@ -22,10 +22,12 @@ export function SignInPanel({ testAuth }: { testAuth: boolean }) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setBusy(true);
+    // No callbackURL: with one, Better Auth's client sets window.location
+    // itself, racing the router.push below (two navigations at once, which
+    // WebKit reports as "Frame load interrupted").
     const result = await authClient.signIn.email({
       email: String(form.get('email')),
       password: String(form.get('password')),
-      callbackURL: AFTER_SIGN_IN,
     });
     if (result.error) {
       setBusy(false);

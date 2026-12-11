@@ -11,7 +11,7 @@ import { hashPassword } from 'better-auth/crypto';
 import { Pool } from 'pg';
 import { createDb, type Database } from '@/db/client';
 import { eq } from 'drizzle-orm';
-import { account, attendances, grounds, teams, user, wishlistGrounds } from '@/db/schema';
+import { account, attendances, collections, grounds, teams, user, wishlistGrounds } from '@/db/schema';
 import { applyCatalog } from '@/db/seed/apply';
 import { CatalogError, loadCatalog } from '@/db/seed/catalog';
 
@@ -57,6 +57,7 @@ async function seedTestUser(db: Database) {
   // Start every end-to-end run from an empty log.
   await db.delete(attendances).where(eq(attendances.userId, E2E_USER.id));
   await db.delete(wishlistGrounds).where(eq(wishlistGrounds.userId, E2E_USER.id));
+  await db.delete(collections).where(eq(collections.userId, E2E_USER.id));
   await db.delete(teams).where(eq(teams.createdByUserId, E2E_USER.id));
   await db.delete(grounds).where(eq(grounds.createdByUserId, E2E_USER.id));
   await db

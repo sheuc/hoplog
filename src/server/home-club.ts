@@ -2,9 +2,11 @@
 // out from the log. Shown on the overview page only.
 
 import 'server-only';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { Queryable } from '@/db/client';
-import { teams, user } from '@/db/schema';
+import { grounds, teamHomeGrounds, teams, user } from '@/db/schema';
+import type { LatLng } from '@/lib/geo';
+import type { InsightRow } from '@/lib/insights';
 import { visibleTo } from './catalog';
 
 export const HOME_CITY_MAX = 60;
@@ -55,4 +57,37 @@ export async function setHomeClub(
   }
   await db.update(user).set({ homeTeamId: teamId, homeCity: normalized.city }).where(eq(user.id, userId));
   return 'ok';
+}
+
+/**
+ * For the visitor map: each away team's home ground on the date it visited
+ * the home club, as a lookup over every home-ground spell of those teams.
+ */
+export async function loadAwayGrounds(
+  db: Queryable,
+  rows: readonly InsightRow[],
+  homeTeamId: string,
+): Promise<(teamId: string, date: string) => LatLng | null> {
+  const awayTeamIds = [...new Set(rows.filter((r) => r.homeTeamId === homeTeamId).map((r) => r.awayTeamId))];
+  const spells = awayTeamIds.length
+    ? await db
+        .select({
+          teamId: teamHomeGrounds.teamId,
+          validFrom: teamHomeGrounds.validFrom,
+          validTo: teamHomeGrounds.validTo,
+          latitude: grounds.latitude,
+          longitude: grounds.longitude,
+        })
+        .from(teamHomeGrounds)
+        .innerJoin(grounds, eq(teamHomeGrounds.groundId, grounds.id))
+        .where(inArray(teamHomeGrounds.teamId, awayTeamIds))
+    : [];
+  const byTeam = Map.groupBy(spells, (s) => s.teamId);
+  // validTo is exclusive, as in homeGroundOn.
+  return (teamId, date) => {
+    const spell = byTeam
+      .get(teamId)
+      ?.find((s) => (s.validFrom === null || s.validFrom <= date) && (s.validTo === null || s.validTo > date));
+    return spell ? { latitude: spell.latitude, longitude: spell.longitude } : null;
+  };
 }

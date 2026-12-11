@@ -34,7 +34,14 @@ vi.mock('next/cache', () => ({
 }));
 
 const {
+  addToCollection,
   addToWishlist,
+  createCollection,
+  deleteCollection,
+  importSheet,
+  removeFromCollection,
+  undoSheetImport,
+  updateCollection,
   deleteAttendance,
   removeFromWishlist,
   setDisplayName,
@@ -45,6 +52,8 @@ const {
   setProfilePublic,
 } = await import('@/server/actions');
 const { loadHomeClub } = await import('@/server/home-club');
+const { listCollections } = await import('@/server/collections');
+const { loadProfileRows } = await import('@/server/insights');
 const { wishlistGroundIds } = await import('@/server/wishlist');
 const { createAttendance } = await import('@/server/attendances');
 
@@ -264,5 +273,70 @@ describe('wishlist actions', () => {
     as('u1');
     expect(await removeFromWishlist('cu-wembley')).toEqual({ ok: true });
     expect(await wishlistGroundIds(t.db, 'u1')).toEqual([]);
+  });
+});
+
+describe('ground list actions', () => {
+  it('make, fill, edit and delete a list, with readable errors', async () => {
+    expect(await createCollection('Capital grounds', '2027-06-30')).toEqual({ ok: true });
+    expect(await createCollection('capital grounds', null)).toEqual({ error: 'You already have a list with that name.' });
+    expect(await createCollection('', null)).toEqual({ error: expect.stringContaining('1 to 60') });
+    expect(await createCollection('Trip', 'soon')).toEqual({ error: 'Enter the deadline as a date.' });
+    const [list] = await listCollections(t.db, 'u1', '2026-12-11');
+
+    expect(await addToCollection(list!.id, 'cu-wembley')).toEqual({ ok: true });
+    expect(await addToCollection(list!.id, 'nowhere')).toEqual({ error: 'That ground doesn’t exist.' });
+    expect(await addToCollection('not-a-list', 'cu-wembley')).toEqual({ error: 'That list doesn’t exist.' });
+    expect(await addToCollection(42 as unknown as string, 'cu-wembley')).toEqual({ error: 'Bad request.' });
+    expect(await updateCollection(list!.id, 'Big grounds', null)).toEqual({ ok: true });
+    expect(await removeFromCollection(list!.id, 'cu-wembley')).toEqual({ ok: true });
+    expect((await listCollections(t.db, 'u1', '2026-12-11'))[0]).toMatchObject({ name: 'Big grounds', deadline: null, grounds: [] });
+
+    as('u2');
+    expect(await deleteCollection(list!.id)).toEqual({ error: 'That list doesn’t exist.' });
+    expect(await updateCollection(list!.id, 'Mine now', null)).toEqual({ error: 'That list doesn’t exist.' });
+    as('u1');
+    expect(await deleteCollection(list!.id)).toEqual({ ok: true });
+    expect(state.tags).toEqual([]); // private: the public profile doesn't change
+  });
+
+  it('need a session', async () => {
+    state.user = null;
+    expect(await createCollection('Trip', null)).toEqual({ error: expect.stringContaining('signed out') });
+  });
+});
+
+describe('spreadsheet import actions', () => {
+  const row = { line: 2, localDate: '2018-04-14', homeTeamId: 'cu-tottenham', awayTeamId: 'cu-man-city', score: [1, 3] as [number, number], competition: 'Premier League' };
+
+  it('imports, reports each row, and undoes only what it made', async () => {
+    as('u2');
+    const result = await importSheet([row, { ...row, line: 3 }]);
+    expect(result).toEqual({
+      ok: true,
+      outcomes: [
+        { line: 2, outcome: 'created', id: expect.any(String) },
+        { line: 3, outcome: 'already-logged', reason: 'Already in your log.' },
+      ],
+    });
+    expect(state.tags).toEqual(['revalidate profile:u2']);
+    const id = (result as { outcomes: { id?: string }[] }).outcomes[0]!.id!;
+    expect(await undoSheetImport([id])).toEqual({ ok: true });
+    expect((await loadProfileRows(t.db, 'u2')).map((r) => r.id)).not.toContain(id);
+    expect(state.tags).toContain('update profile:u2');
+  });
+
+  it('refuses bad rows and too many', async () => {
+    expect(await importSheet([])).toEqual({ error: 'Bad request.' });
+    expect(await importSheet([{ ...row, localDate: '14/04/2018' }])).toEqual({ error: 'Bad request.' });
+    expect(await importSheet(Array.from({ length: 501 }, (_, i) => ({ ...row, line: i + 1 })))).toEqual({ error: 'Bad request.' });
+    expect(await undoSheetImport('x' as unknown as string[])).toEqual({ error: 'Bad request.' });
+    expect(state.tags).toEqual([]);
+  });
+
+  it('need a session', async () => {
+    state.user = null;
+    expect(await importSheet([row])).toEqual({ error: expect.stringContaining('signed out') });
+    expect(await undoSheetImport([])).toEqual({ error: expect.stringContaining('signed out') });
   });
 });
