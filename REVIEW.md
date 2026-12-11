@@ -263,3 +263,69 @@ Commit: `14bdd96` ("Step 6: lookup, team linking and pending refresh").
   - Linking to a team you created is the safe route for one-off clubs.
 - The Playwright global setup runs `pnpm db:seed:test` before each run, so local runs
   start from an empty test log.
+
+## Task 6: Step 7, public profile and map: DONE
+
+Commit: `fb144dd` ("Step 7: public profile and map").
+
+**Files:**
+- Profile: `src/server/profile.ts`, `src/lib/profile.ts`, `src/app/u/[handle]/page.tsx`.
+- Pages: `src/app/sources/page.tsx` and `src/app/page.tsx` (home).
+- Components: `src/components/{map/GroundMap,map/GroundMapLazy,profile/ProfileView}.tsx`.
+- Map files: `public/maps/{fallback-style.json,land-110m.geojson}`.
+- Changed: `src/server/profile-cache.ts` and `SettingsForm.tsx`.
+- Tests: 2 test files and 1 e2e spec.
+
+- **`/u/[handle]`** shows the display name, stats, the map, the ground list (copied
+  name, city, country, visits, first visit) and the match list.
+  - It never shows notes, email, kickoff times or hidden matches; the tests check
+    this.
+  - A private profile and an unknown handle show the same "Not found" page.
+- **Map:** MapLibre with clustered grounds, loaded only when scrolled into view. It
+  falls back to the local Natural Earth outline when OpenFreeMap fails, after 8 s, or
+  with `NEXT_PUBLIC_MAP_MODE=outline`. The e2e test blocks OpenFreeMap and checks the
+  fallback.
+- **Home page:** "Try it" (`/demo`, step 8) and a link to `AUTHOR_HANDLE`'s profile.
+  `/sources` credits football-data.org, Wikidata, OpenFreeMap/OSM and Natural Earth.
+
+**Results:**
+- `lint`, `typecheck` and `build` are clean.
+- 267 of 267 unit and database tests pass, with 95.8% line coverage.
+- End-to-end: 33 pass and 3 are skipped by design, four runs in a row.
+
+**Two real cache bugs the e2e tests found, and how I changed the design (please
+review):**
+1. **`revalidateTag(tag, 'max')` undoes an earlier `updateTag`.** I checked Next 16.5's
+   source: it writes `expired = now + 1 year`, which overwrites `updateTag`'s
+   `expired = now`.
+   - So "hide a match", followed by any edit before the next profile visit, would
+     serve the old page, hidden match included, once more.
+   - **Change:** ordinary edits now call `revalidateTag(tag, { expire: 0 })`. The next
+     profile visit renders fresh instead of getting a stale page while it rebuilds.
+     That's one render after each change, cheap for a one-person site.
+   - The design said "old page served while the new one builds"; I chose correctness
+     over that.
+2. **Prefetching the profile from settings** could cache a public page after you made
+   the profile private. A prefetch render that started before "Make private" finished
+   after it and was stored as fresh.
+   - **Change:** that link no longer prefetches.
+   - The same race is still possible in principle if a visitor loads your profile at
+     the very moment you go private. Fully closing it needs Next to timestamp cache
+     entries at render start. Worth knowing; I don't think it's worth more now.
+
+**Other notes and questions:**
+- **The status code for a hidden profile is 200, not 404.** With Cache Components, the
+  static shell is sent before the page knows the profile is missing. Next adds
+  `<meta name="robots" content="noindex">`, which the test checks. Getting a real 404
+  would mean giving up the cached shell for `/u/*`.
+- **`generateStaticParams` must return at least one value under Cache Components**
+  (it's a build error otherwise). Without `AUTHOR_HANDLE` it builds `/u/_`, which can
+  never be a handle.
+- **The local cache outlives a database reset.** `next start` keeps rendered pages on
+  disk, while the test setup resets the database directly, so the profile test first
+  switches public→private through the app. This doesn't affect CI (fresh build).
+- `land-110m.geojson` is Natural Earth's 1:110m land outline (public domain), with
+  properties removed and coordinates rounded to 3 decimals (96 KB). It's only loaded by
+  the fallback.
+- The profile test runs on desktop only: it switches the shared test user's
+  profile.
