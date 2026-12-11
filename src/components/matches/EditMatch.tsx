@@ -71,6 +71,14 @@ export function EditMatch({ attendance: a, actions }: Props) {
       return 'Names updated from the catalog.';
     });
 
+  const refreshFromSource = () =>
+    run(async () => {
+      const result = await store.refreshFromSource(a.id);
+      if ('failure' in result) return result.failure.message;
+      router.refresh();
+      return 'Status and score updated from football-data.org.';
+    });
+
   const remove = () =>
     run(async () => {
       await store.remove(a.id);
@@ -87,6 +95,11 @@ export function EditMatch({ attendance: a, actions }: Props) {
         <button type="button" className={button} disabled={busy} onClick={toggleHidden}>
           {a.hidden ? 'Show on public profile' : 'Hide from public profile'}
         </button>
+        {a.source === 'lookup' && (
+          <button type="button" className={button} disabled={busy} onClick={refreshFromSource}>
+            Refresh from source
+          </button>
+        )}
         <button type="button" className={button} disabled={busy} onClick={updateNames}>
           Update names from catalog
         </button>

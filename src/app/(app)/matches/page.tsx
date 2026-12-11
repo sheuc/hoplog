@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { MatchList } from '@/components/matches/MatchList';
+import { PendingRefresher } from '@/components/matches/PendingRefresher';
 import { StatsSummary } from '@/components/stats/StatsSummary';
 import { getDb } from '@/db/client';
 import { computeStats } from '@/lib/stats';
@@ -19,6 +20,7 @@ export default function MatchesPage({ searchParams }: PageProps<'/matches'>) {
           Log a match
         </Link>
       </div>
+      <PendingRefresher />
       <Suspense fallback={<p className="text-sm text-stone-500">Loading…</p>}>
         <Matches searchParams={searchParams} />
       </Suspense>

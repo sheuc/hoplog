@@ -1190,7 +1190,7 @@ CI, including that step's tests.
 | 3 | Pure logic: time zones, provider mapping and stats, with the golden test; `catalog.json` build. **Done 2026-12-11.** | 22–24, 52 |
 | 4 | Sign-in with the approved list, and the test sign-in. **Done 2026-12-11.** | 25–27, 41 |
 | 5 | Manual logging end to end: catalog file, search, create a team or ground, save, list, edit, Server Actions. **Done 2026-12-11; pin-drop ground creation waits for the map (step 7).** | 28–32, 34–36, 38–40 |
-| 6 | Lookup, linking teams and refreshing pending matches | 33, 37, 54, 56, 59, 60 |
+| 6 | Lookup, linking teams and refreshing pending matches. **Done 2026-12-11.** | 33, 37, 54, 56, 59, 60 |
 | 7 | Public profile and map | 42, 43 |
 | 8 | Demo mode | 51, 61 |
 | 9 | Offline: Serwist and the outbox | 62 |

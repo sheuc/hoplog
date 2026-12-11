@@ -3,8 +3,18 @@
 // import src/server).
 
 import type { CatalogJson, CatalogJsonGround, CatalogJsonTeam } from '@/lib/catalog-json';
-import type { Attendance, AttendanceInput, AttendancePatch, Issue, NewGround, NewTeam } from '@/lib/types';
-import type { AttendanceStore, CreateOutcome, ListFilter, UpdateOutcome } from './attendance-store';
+import {
+  LOOKUP_FAILURE_MESSAGES,
+  type Attendance,
+  type AttendanceInput,
+  type AttendancePatch,
+  type Issue,
+  type LookupFailure,
+  type LookupResult,
+  type NewGround,
+  type NewTeam,
+} from '@/lib/types';
+import type { AttendanceStore, CreateOutcome, ListFilter, RefreshOutcome, UpdateOutcome } from './attendance-store';
 import { StoreError } from './attendance-store';
 import { CatalogIndex, type OwnEntities } from './catalog-index';
 
@@ -22,12 +32,27 @@ async function api(path: string, init?: RequestInit & { json?: unknown }): Promi
       body: json === undefined ? rest.body : JSON.stringify(json),
     });
   } catch {
-    throw new StoreError('No connection. Try again when you’re back online.', 'failed');
+    throw new StoreError('No connection. Try again when you’re back online.', 'offline');
   }
   if (response.status === 401) throw new StoreError('You’re signed out. Sign in and try again.', 'signed_out');
   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (response.status >= 500) throw new StoreError('Something went wrong on the server. Try again.', 'failed');
   return { status: response.status, body };
+}
+
+const OFFLINE: { failure: LookupFailure } = { failure: { type: 'offline', message: LOOKUP_FAILURE_MESSAGES.offline } };
+const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+/** A failed connection becomes the `offline` failure; signing out still throws. */
+async function orOffline<T>(run: () => Promise<T>): Promise<T | typeof OFFLINE> {
+  if (isOffline()) return OFFLINE;
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof StoreError && error.code === 'signed_out') throw error;
+    if (error instanceof StoreError && error.code === 'offline') return OFFLINE;
+    throw error;
+  }
 }
 
 function invalid(body: Record<string, unknown>): Issue[] {
@@ -52,6 +77,27 @@ export class ServerStore implements AttendanceStore {
     })();
     this.index.catch(() => (this.index = undefined)); // let the next call retry
     return this.index;
+  }
+
+  async lookup(date: string): Promise<LookupResult> {
+    return orOffline(async () => {
+      const { body } = await api(`/api/lookup?date=${encodeURIComponent(date)}`);
+      return body as LookupResult;
+    });
+  }
+
+  async refreshPending(): Promise<RefreshOutcome> {
+    return orOffline(async () => (await api('/api/attendances/refresh-pending', { method: 'POST' })).body as RefreshOutcome);
+  }
+
+  async refreshFromSource(id: string): Promise<{ ok: Attendance } | { failure: LookupFailure }> {
+    return orOffline(async () => {
+      const { status, body } = await api(`/api/attendances/${encodeURIComponent(id)}/refresh`, { method: 'POST' });
+      if (status === 404) throw new StoreError('That match doesn’t exist.', 'not_found');
+      if (status === 400) throw new StoreError(String(body.message ?? 'This match was entered by hand.'), 'invalid');
+      if (body.failure) return { failure: body.failure as LookupFailure };
+      return { ok: body.attendance as Attendance };
+    });
   }
 
   async list(filter: ListFilter = {}): Promise<Attendance[]> {

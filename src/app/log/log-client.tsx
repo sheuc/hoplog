@@ -20,16 +20,24 @@ export function LogClient() {
 
   useEffect(() => {
     let cancelled = false;
-    authClient.getSession().then(({ data }) => {
-      if (cancelled) return;
-      if (!data?.user) router.replace('/signin');
-      else setToday(localToday());
-    });
+    // Only a definite "no session" from the server sends you to sign in. If the
+    // check can't be made (no connection), the screen opens anyway: the API
+    // still refuses anyone signed out. (Step 9 remembers the last answer.)
+    authClient.getSession().then(
+      ({ data, error }) => {
+        if (cancelled) return;
+        if (!error && !data?.user) router.replace('/signin');
+        else setToday(localToday());
+      },
+      () => {
+        if (!cancelled) setToday(localToday());
+      },
+    );
     return () => {
       cancelled = true;
     };
   }, [router]);
 
   if (!today) return <p className="text-sm text-stone-500">Loading…</p>;
-  return <LogScreen store={store} today={today} />;
+  return <LogScreen store={store} initialDate={today} />;
 }

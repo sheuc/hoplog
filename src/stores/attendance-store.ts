@@ -1,10 +1,19 @@
 // What the logging screens need from storage. ServerStore talks to /api/*;
 // BrowserStore (demo mode, build step 8) uses IndexedDB only. Components
-// never call fetch directly. Lookup and pending refresh arrive in step 6.
+// never call fetch directly.
 
 import type { CatalogHit, CatalogKind } from '@/lib/catalog-search';
 import type { CatalogJsonCompetition } from '@/lib/catalog-json';
-import type { Attendance, AttendanceInput, AttendancePatch, Issue, NewGround, NewTeam } from '@/lib/types';
+import type {
+  Attendance,
+  AttendanceInput,
+  AttendancePatch,
+  Issue,
+  LookupFailure,
+  LookupResult,
+  NewGround,
+  NewTeam,
+} from '@/lib/types';
 
 export type CreateOutcome =
   | { ok: Attendance }
@@ -17,7 +26,15 @@ export type UpdateOutcome = { ok: Attendance } | { alreadyLogged: string } | { n
 
 export type ListFilter = { year?: number; competitionId?: string };
 
+export type RefreshOutcome = { updated: number; stillPending: number } | { failure: LookupFailure };
+
 export interface AttendanceStore {
+  /** Matches on a date in the covered leagues. Never throws for provider or connection problems. */
+  lookup(date: string): Promise<LookupResult>;
+  /** Fetches results for pending looked-up matches. */
+  refreshPending(): Promise<RefreshOutcome>;
+  /** Copies the provider's current status and score onto one looked-up match. */
+  refreshFromSource(id: string): Promise<{ ok: Attendance } | { failure: LookupFailure }>;
   list(filter?: ListFilter): Promise<Attendance[]>;
   create(input: AttendanceInput): Promise<CreateOutcome>;
   update(id: string, patch: AttendancePatch): Promise<UpdateOutcome>;
@@ -37,7 +54,7 @@ export interface AttendanceStore {
 export class StoreError extends Error {
   constructor(
     message: string,
-    readonly code: 'signed_out' | 'invalid' | 'conflict' | 'not_found' | 'failed',
+    readonly code: 'signed_out' | 'offline' | 'invalid' | 'conflict' | 'not_found' | 'failed',
     readonly issues: Issue[] = [],
   ) {
     super(message);

@@ -30,6 +30,7 @@ test('signed-out visitors are sent to sign in, and the API refuses them', async 
 test('log a catalog match by hand, then edit, hide and delete it', async ({ page }, testInfo) => {
   const date = DATES[testInfo.project.name] ?? '2024-03-16';
   await signIn(page);
+  await page.getByRole('button', { name: 'Add a match by hand' }).click();
 
   await field(page, 'Date').fill(date);
   await pickTeam(page, 'Home team', 'arsenal', /^Arsenal/);
@@ -70,6 +71,7 @@ test('log a catalog match by hand, then edit, hide and delete it', async ({ page
 test('add a new team and ground while logging', async ({ page }, testInfo) => {
   const suffix = `${testInfo.project.name} ${Date.now()}`;
   await signIn(page);
+  await page.getByRole('button', { name: 'Add a match by hand' }).click();
 
   await field(page, 'Date').fill('2023-10-07');
   await field(page, 'Home team').fill(`Sunday XI ${suffix}`);

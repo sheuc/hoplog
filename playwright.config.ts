@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3000;
+const MOCK_PORT = 4010;
 const OFFLINE_SPECS = /offline-.*\.spec\.ts/;
 
 export default defineConfig({
@@ -31,18 +32,30 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], serviceWorkers: 'allow' },
     },
   ],
-  // The mock football-data.org server and globalSetup are added in step 6.
-  webServer: {
-    command: 'pnpm start',
-    // Test sign-in is switched on for `next start` only, never at build time.
-    env: {
-      E2E_TEST_AUTH: '1',
-      // A throwaway secret for local runs; CI sets its own.
-      BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET || 'local-e2e-secret-not-used-anywhere-else-0000',
-      BETTER_AUTH_URL: `http://localhost:${PORT}`,
+  // Empties the test user's log before the run (db:seed:test).
+  globalSetup: './tests/setup/e2e-global.ts',
+  webServer: [
+    {
+      // Stands in for football-data.org; see scripts/mock/football-data-mock.ts.
+      command: 'pnpm mock:football-data',
+      url: `http://localhost:${MOCK_PORT}/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
     },
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+    {
+      command: 'pnpm start',
+      // Test sign-in is switched on for `next start` only, never at build time.
+      env: {
+        E2E_TEST_AUTH: '1',
+        // A throwaway secret for local runs; CI sets its own.
+        BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET || 'local-e2e-secret-not-used-anywhere-else-0000',
+        BETTER_AUTH_URL: `http://localhost:${PORT}`,
+        FOOTBALL_DATA_BASE_URL: `http://localhost:${MOCK_PORT}`,
+        FOOTBALL_DATA_API_KEY: 'mock-key',
+      },
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });
