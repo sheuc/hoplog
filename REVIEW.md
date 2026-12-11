@@ -204,3 +204,62 @@ Commit: `09ec6c3` ("Step 5: manual logging end to end").
 - `apple-icon.png` and PNG manifest icons are not done; there is only `icon.svg`. I'd
   add proper PNGs with the offline work (step 9) or at deploy.
 - `/log` checks sign-in in the browser. Offline handling of that check is step 9.
+
+## Task 5: Step 6, lookup, team linking, pending refresh and the mock provider: DONE
+
+Commit: `14bdd96` ("Step 6: lookup, team linking and pending refresh").
+
+**Files:**
+- Server: `src/server/football-data/{client,lookup}.ts`.
+- API routes: `src/app/api/{lookup,attendances/refresh-pending,attendances/[id]/refresh}`.
+- Components: `src/components/logging/{DateBar,CandidateList,ConfirmMatch,LogScreen}.tsx`
+  and `src/components/matches/PendingRefresher.tsx`.
+- Stores: `lookup`, `refreshPending` and `refreshFromSource` added.
+- Mock provider: `scripts/mock-football-data.ts` and `scripts/mock/football-data-mock.ts`.
+- Fixtures: `tests/fixtures/football-data/*`.
+- E2E setup: `tests/setup/e2e-global.ts`.
+- Tests: 2 e2e specs, plus a database and a unit test file.
+
+- **Lookup** follows the design's steps:
+  - one request for D−1 to D+2 (`dateTo` exclusive);
+  - keep matches on the local date in the competition's time zone;
+  - map teams through the catalog, or teams the user linked;
+  - suggest the home ground on the date.
+
+  An unknown provider status fails the whole lookup as `bad_shape`. Every failure
+  type is tested with a fake `fetch`.
+- **Logging screen** (CUJ 1): it opens on today's matches. Tap a match, check the
+  ground, then "Log". The e2e test counts **3 taps** (release criterion 1).
+  - A team the catalog doesn't know shows "Link" on the confirm step. The link is
+    remembered for later lookups.
+  - Failures show the design's message and the manual form, with the date kept.
+  - An empty day says "No covered matches on this date."
+- **Pending results:** opening `/log` or `/matches` fetches results for pending
+  looked-up matches more than 3 hours after kickoff. It changes status and score
+  only. "Refresh from source" on the edit page never turns played into awarded.
+
+**Results:**
+- `lint`, `typecheck` and `build` are clean.
+- 257 of 257 unit and database tests pass, with 95.6% line coverage.
+- End-to-end: 31 pass and 1 is skipped by design (linking runs on desktop only), four
+  runs in a row.
+
+**Fixed along the way:**
+- `/log` stayed on "Loading…" forever if the session check couldn't reach the
+  server. Now only a definite "no session" sends you to sign in. Otherwise the
+  screen opens, and the API still refuses anyone signed out.
+- One flaky run came from desktop and mobile sharing the test user: one project can
+  fetch the other's result first. The test now reloads until the result shows.
+
+**Assumptions and questions:**
+- **The fixtures are invented** (made-up results for real team IDs around
+  2025-03-15). `tests/fixtures/football-data/README.md` says so. Step 8's demo should
+  use its own clearly sample data.
+- The mock picks a failure by the lookup date D, which is `dateFrom + 1`.
+- **Linking a provider team changes the shared catalog row** (`teams.football_data_team_id`),
+  as the design implies. It refuses to overwrite an existing link.
+  - The seed never clears a link (it only sets IDs from non-empty CSV values). Tidying
+    links means a CSV edit or SQL.
+  - Linking to a team you created is the safe route for one-off clubs.
+- The Playwright global setup runs `pnpm db:seed:test` before each run, so local runs
+  start from an empty test log.
