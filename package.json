@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack",
+    "build": "pnpm catalog:build && next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -23,7 +23,8 @@
     "db:seed": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
     "wikidata:snapshot": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/wikidata-snapshot.ts",
-    "seed:draft": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/draft-seed.ts"
+    "seed:draft": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/draft-seed.ts",
+    "catalog:build": "tsx --conditions=react-server scripts/build-catalog.ts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.30",

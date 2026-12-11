@@ -56,8 +56,8 @@ jobs:
       - name: Apply migrations to an empty database
         run: pnpm db:migrate
 
-      - name: Unit and database tests
-        run: pnpm test
+      - name: Unit and database tests, with coverage limits
+        run: pnpm test:coverage
 
       - name: Build
         run: pnpm build

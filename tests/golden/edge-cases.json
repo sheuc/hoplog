@@ -1,0 +1,41 @@
+{
+  "description": "Release criterion 2. Expected totals were worked out by hand from the counting rules in the design; see the note on each row. G9 appears only on uncounted matches, G12 and G13 only on hidden ones.",
+  "rows": [
+    { "n": 1, "note": "played 2–1", "status": "played", "groundId": "G1", "hidden": false, "score": { "rt": [2, 1] } },
+    { "n": 2, "note": "temporary home (Spurs at Wembley), 0–0", "status": "played", "groundId": "G2", "hidden": false, "score": { "rt": [0, 0] } },
+    { "n": 3, "note": "temporary home again, 3–1", "status": "played", "groundId": "G2", "hidden": false, "score": { "rt": [3, 1] } },
+    { "n": 4, "note": "extra time: 1–1 after 90, 1–0 in extra time", "status": "played", "groundId": "G3", "hidden": false, "score": { "rt": [1, 1], "et": [1, 0] } },
+    { "n": 5, "note": "shootout after 0–0 and 0–0: kicks are not goals", "status": "played", "groundId": "G3", "hidden": false, "score": { "rt": [0, 0], "et": [0, 0], "pen": [4, 3] } },
+    { "n": 6, "note": "shootout after 2–2 and 1–1", "status": "played", "groundId": "G4", "hidden": false, "score": { "rt": [2, 2], "et": [1, 1], "pen": [5, 4] } },
+    { "n": 7, "note": "played, score unknown", "status": "played", "groundId": "G4", "hidden": false, "score": null },
+    { "n": 8, "note": "approximate month, score unknown", "status": "played", "groundId": "G5", "hidden": false, "score": null, "datePrecision": "month" },
+    { "n": 9, "note": "approximate year, 1–0", "status": "played", "groundId": "G5", "hidden": false, "score": { "rt": [1, 0] }, "datePrecision": "year" },
+    { "n": 10, "note": "abandoned at 1–0", "status": "abandoned", "groundId": "G6", "hidden": false, "score": { "rt": [1, 0] } },
+    { "n": 11, "note": "abandoned in extra time: 1–1, then 0–1", "status": "abandoned", "groundId": "G6", "hidden": false, "score": { "rt": [1, 1], "et": [0, 1] } },
+    { "n": 12, "note": "abandoned, score unknown", "status": "abandoned", "groundId": "G7", "hidden": false, "score": null },
+    { "n": 13, "note": "pending", "status": "pending", "groundId": "G7", "hidden": false, "score": null },
+    { "n": 14, "note": "pending at a ground seen nowhere else", "status": "pending", "groundId": "G8", "hidden": false, "score": null },
+    { "n": 15, "note": "postponed: not counted", "status": "postponed", "groundId": "G9", "hidden": false, "score": null },
+    { "n": 16, "note": "cancelled: not counted", "status": "cancelled", "groundId": "G9", "hidden": false, "score": null },
+    { "n": 17, "note": "awarded without being played: not counted", "status": "awarded", "groundId": "G9", "hidden": false, "score": null },
+    { "n": 18, "note": "renamed ground, old name (City of Manchester Stadium), 4–4", "status": "played", "groundId": "G10", "hidden": false, "score": { "rt": [4, 4] } },
+    { "n": 19, "note": "renamed ground, new name (Etihad Stadium), 2–0", "status": "played", "groundId": "G10", "hidden": false, "score": { "rt": [2, 0] } },
+    { "n": 20, "note": "shared ground, Inter at home, 1–2", "status": "played", "groundId": "G11", "hidden": false, "score": { "rt": [1, 2] } },
+    { "n": 21, "note": "shared ground, Milan at home, 3–0", "status": "played", "groundId": "G11", "hidden": false, "score": { "rt": [3, 0] } },
+    { "n": 22, "note": "hidden, 5–0, only visit to G12", "status": "played", "groundId": "G12", "hidden": true, "score": { "rt": [5, 0] } },
+    { "n": 23, "note": "hidden, 1–1, at G1 which has public visits too", "status": "played", "groundId": "G1", "hidden": true, "score": { "rt": [1, 1] } },
+    { "n": 24, "note": "hidden pending, only visit to G13", "status": "pending", "groundId": "G13", "hidden": true, "score": null },
+    { "n": 25, "note": "played 0–1", "status": "played", "groundId": "G1", "hidden": false, "score": { "rt": [0, 1] } },
+    { "n": 26, "note": "played 7–1", "status": "played", "groundId": "G14", "hidden": false, "score": { "rt": [7, 1] } },
+    { "n": 27, "note": "hidden abandoned at 2–0", "status": "abandoned", "groundId": "G14", "hidden": true, "score": { "rt": [2, 0] } },
+    { "n": 28, "note": "played 0–0", "status": "played", "groundId": "G15", "hidden": false, "score": { "rt": [0, 0] } },
+    { "n": 29, "note": "shootout straight after 90 minutes (MLS style): 1–1, kicks 3–2", "status": "played", "groundId": "G15", "hidden": false, "score": { "rt": [1, 1], "pen": [3, 2] } },
+    { "n": 30, "note": "1–1 including an own goal", "status": "played", "groundId": "G16", "hidden": false, "score": { "rt": [1, 1] } },
+    { "n": 31, "note": "hidden postponed: not counted either way", "status": "postponed", "groundId": "G16", "hidden": true, "score": null },
+    { "n": 32, "note": "extra time: 2–2, then 0–1", "status": "played", "groundId": "G17", "hidden": false, "score": { "rt": [2, 2], "et": [0, 1] } }
+  ],
+  "expected": {
+    "private": { "matches": 28, "grounds": 16, "goals": 64, "pending": 3, "unknownScore": 3 },
+    "public": { "matches": 24, "grounds": 14, "goals": 55, "pending": 2, "unknownScore": 3 }
+  }
+}

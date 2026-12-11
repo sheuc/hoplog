@@ -1187,7 +1187,7 @@ CI, including that step's tests.
 | 1 | Skeleton and CI | 1–12, 15, 16 |
 | 2 | Schema, migrations, `normalizeName`, the seed loader and its checks, the date-history queries (`homeGroundOn`, `groundNameOn`), local Postgres (`compose.yaml`), and the ground-history, constraint and seed tests. **Done 2026-12-11.** | 17–21, 53 (catalog flag only), 55, 57, 58 |
 | 2b | Real catalog: Wikidata snapshot and draft scripts, then the curated CSVs. **Drafts done 2026-12-11; curation by hand still open (`data/seed/CURATION.md`).** | 44–49 |
-| 3 | Pure logic: time zones, provider mapping and stats, with the golden test; `catalog.json` build | 22–24, 52 |
+| 3 | Pure logic: time zones, provider mapping and stats, with the golden test; `catalog.json` build. **Done 2026-12-11.** | 22–24, 52 |
 | 4 | Sign-in with the approved list, and the test sign-in | 25–27, 41 |
 | 5 | Manual logging end to end: catalog file, search, create a team or ground, save, list, edit, Server Actions | 28–32, 34–36, 38–40 |
 | 6 | Lookup, linking teams and refreshing pending matches | 33, 37, 54, 56, 59, 60 |
