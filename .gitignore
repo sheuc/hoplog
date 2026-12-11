@@ -1,0 +1,37 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment files: never commit secrets. Only the example is tracked.
+.env*
+!.env.example
+
+# Generated at build time
+public/catalog.json
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Real provider responses, kept only on the author's machine
+.local-fixtures/
+
+# Personal data exports
+*-export-*.json
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel
