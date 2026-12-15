@@ -16,9 +16,11 @@ From the log it also works out:
   to save or share.
 
 Each match can have a 1–5 rating and an opt-in location check-in. The grounds
-page keeps a private wishlist and your own **ground lists** (with optional
-deadlines), draws **journey lines** from home, and shows which clubs you've seen
-visit your home club. The overview shows your club's **next fixtures**, and old
+page has a **map explorer** (filter by year and country, play your log back
+year by year, shade the countries you've visited, with journey facts such as
+your farthest trip), **journey lines** from home, a private wishlist, your own
+**ground lists** (with optional deadlines), and the clubs you've seen visit your
+home club. The overview shows your club's **next fixtures**, and old
 matches can be **imported from a spreadsheet**.
 
 - **Try it:** the demo at `/demo` runs entirely in your browser on sample data;
@@ -139,7 +141,8 @@ service, with no repository secrets.
 - **Catalog:** teams and grounds start from [Wikidata](https://www.wikidata.org/)
   (CC0) and are curated by hand in `data/seed/`.
 - **Map:** tiles by [OpenFreeMap](https://openfreemap.org/) © OpenMapTiles, data
-  from OpenStreetMap; the offline outline is from Natural Earth (public domain).
+  from OpenStreetMap; the offline outline and the country shapes are from
+  [Natural Earth](https://www.naturalearthdata.com/) (public domain).
 
 The repository holds no recorded provider responses. Test and demo fixtures are
 written by hand in the provider's format.
