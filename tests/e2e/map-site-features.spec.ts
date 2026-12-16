@@ -71,7 +71,9 @@ test('with a home location, the grounds map can draw a line from home to each gr
   await page.goto('/grounds');
   const toggle = page.getByRole('checkbox', { name: 'Lines from home' });
   await expect(toggle).toBeChecked();
-  await toggle.uncheck();
+  // click, not uncheck(): while the map starts up the browser can be busy for a
+  // moment, and uncheck() gives up if the box hasn't changed straight away.
+  await toggle.click();
   await expect(toggle).not.toBeChecked();
   await expect(page.getByRole('region', { name: 'Map of grounds' })).toBeVisible();
 });
@@ -91,4 +93,39 @@ test('the stats page shows the matchday calendar and saves a share card', async 
   expect((await download).suggestedFilename()).toBe('hoplog-all-time-square.png');
   await share.getByRole('button', { name: 'Story' }).click();
   await expect(share.getByRole('button', { name: 'Story' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the grounds map explorer filters by year and country and plays the timeline', async ({ page }) => {
+  await signIn(page);
+  await logMatch(page, '2011-04-16', 'wd-Q8682', 'wd-Q7156'); // Real Madrid v Barcelona: no other spec logs Spain in 2011
+
+  await page.goto('/grounds');
+  const explorer = page.getByRole('region', { name: 'Map explorer' });
+  const facts = explorer.locator('dl[aria-label="Journey facts"]');
+  const fact = (label: string) =>
+    facts.locator('> div').filter({ has: page.locator('dt', { hasText: new RegExp(`^${label}$`) }) }).locator('dd').first();
+  await expect(facts).toBeVisible();
+  await expect(explorer.getByRole('region', { name: 'Map of grounds' })).toBeVisible();
+
+  await explorer.getByLabel('Year').selectOption('2011');
+  await explorer.getByLabel('Country').selectOption('ES');
+  await expect(explorer.getByText('In 2011 · Spain')).toBeVisible();
+  await expect(fact('Grounds')).toHaveText('1');
+  await expect(fact('Matches')).toHaveText('1');
+  await expect(fact('Country')).toHaveText('1');
+  // A year filter replaces the timeline.
+  await expect(explorer.getByRole('button', { name: /^Play / })).toHaveCount(0);
+
+  await explorer.getByRole('button', { name: 'Reset filters' }).click();
+  await expect(explorer.getByText('All years · all countries')).toBeVisible();
+
+  const play = explorer.getByRole('button', { name: /^Play \d{4} to \d{4}$/ });
+  await play.click();
+  await expect(explorer.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(explorer.getByText(/^Up to \d{4} · all countries$/)).toBeVisible();
+  await explorer.getByRole('button', { name: 'Pause' }).click();
+  await expect(play).toBeVisible();
+
+  await expect(explorer.getByRole('checkbox', { name: 'Visited countries' })).toBeChecked();
+  await expect(explorer.getByRole('list', { name: 'Map key' })).toContainText('Country visited');
 });

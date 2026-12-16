@@ -25,6 +25,7 @@
     "wikidata:snapshot": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/wikidata-snapshot.ts",
     "seed:draft": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/draft-seed.ts",
     "seed:draft:leagues": "tsx --conditions=react-server scripts/draft-competition-teams.ts",
+    "maps:countries": "tsx scripts/build-countries.ts",
     "catalog:build": "tsx --conditions=react-server scripts/build-catalog.ts",
     "db:seed:test": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/seed.ts --test",
     "mock:football-data": "tsx scripts/mock-football-data.ts",

@@ -6,11 +6,13 @@ import { GroundList } from '@/components/grounds/GroundList';
 import { VisitorTable } from '@/components/grounds/VisitorTable';
 import { WishlistPanel, type WishlistItem } from '@/components/grounds/WishlistPanel';
 import { GroundMapLazy } from '@/components/map/GroundMapLazy';
+import { MapExplorer } from '@/components/map/MapExplorer';
 import { Page } from '@/components/shell/Page';
 import { MAP_MODE } from '@/config/app';
 import { getDb } from '@/db/client';
 import { collectionProgress, sortProgress } from '@/lib/collections';
-import { journeyLines, visitorSummary } from '@/lib/map-lines';
+import { explorerVisits } from '@/lib/map-explorer';
+import { visitorSummary } from '@/lib/map-lines';
 import { summarizeProfile } from '@/lib/profile';
 import { todayUtc } from '@/lib/timezone';
 import {
@@ -63,28 +65,25 @@ async function Grounds() {
   }));
   const toVisit = wishlist.filter((w) => !visited.has(w.groundId));
   const lists = sortProgress(collections.map((c) => collectionProgress(c, visited, today)));
-  const points = grounds.map((g) => ({ id: g.id, name: g.name, latitude: g.latitude, longitude: g.longitude, visits: g.visits }));
 
   const club = homeClub.team;
   const visitors = club ? visitorSummary(rows, club.id, await loadAwayGrounds(db, rows, club.id)) : null;
 
   return (
     <div className="flex flex-col gap-8">
-      <GroundMapLazy
-        mode={MAP_MODE}
-        grounds={points}
-        wishlist={toVisit.map((w) => ({ id: w.groundId, name: w.name, latitude: w.latitude, longitude: w.longitude, visits: 0 }))}
-        lines={home ? journeyLines(home, points) : undefined}
-        origin={home ? { ...home, label: 'Home' } : undefined}
-        linesLabel="Lines from home"
-      />
-      {!home && grounds.length > 0 && (
-        <p className="-mt-6 text-xs text-stone-500">
-          Set a home location in{' '}
-          <Link href="/settings" className="underline">
-            settings
+      {grounds.length > 0 || toVisit.length > 0 ? (
+        <MapExplorer
+          mode={MAP_MODE}
+          visits={explorerVisits(rows)}
+          home={home}
+          wishlist={toVisit.map((w) => ({ id: w.groundId, name: w.name, latitude: w.latitude, longitude: w.longitude, visits: 0 }))}
+        />
+      ) : (
+        <p className="text-sm text-stone-600">
+          <Link href="/log" className="text-brand-700 underline">
+            Log a match
           </Link>{' '}
-          to draw a line from home to each ground.
+          and its ground appears on your map.
         </p>
       )}
 

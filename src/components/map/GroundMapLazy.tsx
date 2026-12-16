@@ -4,26 +4,19 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
-import type { MapMode } from '@/config/app';
-import type { MapLine } from '@/lib/map-lines';
-import type { GroundPoint, MapOrigin } from './GroundMap';
+import type { MapProps } from './GroundMap';
 
 const GroundMap = dynamic(() => import('./GroundMap'), {
   ssr: false,
-  loading: () => <div className="h-80 w-full rounded-md bg-stone-100" />,
+  loading: () => <div className="h-full min-h-80 w-full rounded-md bg-stone-100" />,
 });
 
-type Props = {
-  grounds: readonly GroundPoint[];
-  mode: MapMode;
-  wishlist?: readonly GroundPoint[];
-  lines?: readonly MapLine[];
-  origin?: MapOrigin;
-  linesLabel?: string;
-  label?: string;
+type Props = MapProps & {
+  /** Keep the map when there is nothing to show, such as when filters leave no grounds. */
+  showWhenEmpty?: boolean;
 };
 
-export function GroundMapLazy({ grounds, mode, wishlist, ...rest }: Props) {
+export function GroundMapLazy({ showWhenEmpty = false, ...props }: Props) {
   const placeholder = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -43,6 +36,13 @@ export function GroundMapLazy({ grounds, mode, wishlist, ...rest }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  if (grounds.length === 0 && !wishlist?.length) return null;
-  return visible ? <GroundMap grounds={grounds} mode={mode} wishlist={wishlist} {...rest} /> : <div ref={placeholder} className="h-80 w-full rounded-md bg-stone-100" />;
+  if (!showWhenEmpty && props.grounds.length === 0 && !props.wishlist?.length) return null;
+  const height = props.tall ? 'min-h-[28rem] lg:min-h-[34rem]' : 'min-h-80';
+  return visible ? (
+    <div className={height}>
+      <GroundMap {...props} />
+    </div>
+  ) : (
+    <div ref={placeholder} className={`${height} w-full rounded-md bg-stone-100`} />
+  );
 }

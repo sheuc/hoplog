@@ -42,7 +42,12 @@ test('rate a match, then see it in stats, badges, league lists and the year in r
   await page.goto('/stats');
   await expect(page.getByRole('region', { name: 'Badges' }).getByRole('listitem', { name: 'First match, earned' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Leagues' }).getByText('Premier League').first()).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Teams seen' }).getByRole('rowheader', { name: 'Newcastle United' })).toBeVisible();
+  // The table shows the 10 most-seen teams. Other specs log to the same user, so
+  // Newcastle may be further down, behind "All N teams".
+  const teams = page.getByRole('region', { name: 'Teams seen' });
+  const more = teams.getByText(/^All \d+ teams$/);
+  if (await more.isVisible()) await more.click();
+  await expect(teams.getByRole('rowheader', { name: 'Newcastle United' })).toBeVisible();
 
   await page.getByRole('link', { name: '2023', exact: true }).click();
   await expect(page.getByRole('heading', { name: '2023 in review' })).toBeVisible();

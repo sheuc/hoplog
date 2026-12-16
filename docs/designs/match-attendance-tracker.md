@@ -754,6 +754,20 @@ All of it is private and signed-in only, except where noted.
     great-circle lines (`greatCircle` in `src/lib/geo.ts`) from home to each
     visited ground, weighted by visits. Not on the public profile, since
     they would show where home is.
+*   **The map explorer** (`/grounds`, added 2026-12-15): the grounds map
+    with controls around it, all worked out in the browser by
+    `src/lib/map-explorer.ts` from the counted matches the page sends.
+    *   **Journey facts:** grounds, matches, countries, new grounds (when a
+        year or the timeline narrows the period) and, with a home location,
+        the farthest ground and the distance travelled there and back.
+    *   **Filters:** a year and a country (as stored, so England and Wales
+        are separate).
+    *   **Timeline:** "Grounds up to <year>" as a slider, and a Play button
+        that steps through the years once, about one a second.
+    *   **Show:** lines from home, and visited countries shaded.
+    *   **On the map:** the farthest ground in rose, outside any cluster;
+        popups with the place, first and last visit and distance from home;
+        and a map key (open on wide screens, closed on phones).
 *   **Home-fan visitor map** (`/grounds`, "Visitors"): with a home club set,
     the counted matches where it was the home team, grouped by the visiting
     club. A table gives each visitor's matches and the home club's
@@ -1081,9 +1095,19 @@ remove(id: string): Promise<void>
     so the bundler copies the file and passes its address. Without it the
     worker fails to load and nothing is drawn.
 *   **Lines:** `GroundMap` can also draw lines (`lines`, with an optional
-    `origin` dot) under the grounds, thicker for a higher weight, with a
-    checkbox to hide them. The view fits the grounds and both ends of every
-    line.
+    `origin` dot) under the grounds, thicker for a higher weight. It shows
+    its own checkbox to hide them unless the page controls them with
+    `showLines`. The view fits the grounds and both ends of every line.
+*   **Made once, then updated:** the MapLibre map is created once per
+    style. Every source and layer is added empty on each style load, and
+    data changes (a filter, a timeline step) only call `setData`, so the
+    view doesn't jump. A change of `fitKey` fits the view to the data again.
+*   **Visited countries:** `countries` (ISO 3166-1 alpha-2 codes) shades
+    those countries, under the base map's labels. The shapes are
+    `/maps/countries-110m.geojson`, Natural Earth's 1:110m countries cut
+    down to a code and an outline by `pnpm maps:countries`, and fetched the
+    first time a country is shaded. The shapes are whole countries, so
+    England, Scotland and Wales all shade the United Kingdom.
 
 ### Observability
 
